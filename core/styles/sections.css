@@ -1,0 +1,181 @@
+/* Sidebar (control center) and its collapsible sections. Tokens only (core/styles/tokens.css).
+   Source: design/axi-bar-aurora/01-aurora-native.html (.sidebar, .side-*, .sec*). */
+
+/* Shell: fixed head and foot, only the section list scrolls. */
+.axi-side {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+}
+
+.axi-side-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 8px;
+}
+
+.axi-side-title {
+  padding-left: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.axi-side-close {
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--axi-text-dim);
+}
+
+.axi-side-close:hover {
+  color: var(--axi-text);
+}
+
+.axi-side-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.axi-side-empty {
+  margin: 0;
+  padding: 12px 8px;
+  color: var(--axi-text-dim);
+}
+
+.axi-side-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.axi-side-foot .axi-chip {
+  height: 28px;
+  background: var(--axi-tint);
+}
+
+.axi-side-count {
+  font-size: 11px;
+  color: var(--axi-text-dim);
+}
+
+/* Sections: one tinted card each. */
+.axi-section {
+  flex: none;
+  background: var(--axi-tint);
+  border-radius: var(--axi-chip-radius);
+}
+
+.axi-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--axi-chip-radius);
+  background: transparent;
+  color: var(--axi-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--axi-ease);
+}
+
+.axi-section-head:hover {
+  background: var(--axi-hover);
+}
+
+.axi-section-head:active {
+  background: var(--axi-pressed);
+}
+
+.axi-section-head:focus-visible {
+  outline: 1px solid var(--axi-accent);
+  outline-offset: -1px;
+}
+
+.axi-section-chev {
+  color: var(--axi-text-dim);
+  transition: transform var(--axi-ease);
+}
+
+.axi-section-head[aria-expanded='false'] .axi-section-chev {
+  transform: rotate(-90deg);
+}
+
+.axi-section-body {
+  padding: 4px 12px 12px;
+}
+
+.axi-section-body[hidden] {
+  display: none;
+}
+
+.axi-section-error {
+  color: var(--axi-state-critical);
+}
+
+/* Placeholder painted from the last session's layout until the real sections mount. */
+.axi-section-skeleton .axi-section-head {
+  cursor: default;
+}
+
+.axi-section-skeleton .axi-section-head:hover {
+  background: transparent;
+}
+
+.axi-section-placeholder {
+  height: 44px;
+  border-radius: 4px;
+  background: var(--axi-tint);
+}
+
+/* Sidebar page only (class set by core/overlays/sidebar-page.ts): fill the window and leave the
+   design's 8 px gap above, right and below the island (the left side meets GlazeWM's own gap).
+   base.css stays content-sized for the bar and panel. */
+html.axi-sidebar-page,
+html.axi-sidebar-page body,
+html.axi-sidebar-page #app {
+  height: 100%;
+}
+
+html.axi-sidebar-page [data-axi-sidebar] {
+  height: 100%;
+  padding: 8px 8px 8px 0;
+}
+
+html.axi-sidebar-page .axi-side {
+  height: 100%;
+}
+
+/* Hidden until the window sits below the bar, then slides in (no jump on open). */
+html.axi-sidebar-page .axi-side:not([data-ready]) {
+  opacity: 0;
+}
+
+html.axi-sidebar-page .axi-side[data-ready] {
+  animation: axi-side-in 160ms ease-out;
+}
+
+@keyframes axi-side-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "title": "axi-bar · v3 Aurora native",
+  "brief": "Aurora as-is (Catppuccin palette + #8dbcff, to be changed later) with the ΛXI logo; popover, sidebar that reserves its space as an AppBar (GlazeWM tiles windows in the remaining area; toggled by shortcut, bar button or item) and Layout/Modules settings built only from Aurora's pieces (island, chip, focused workspace, meter, separator). See BRIEF.md. Quota module: BRIEF-quota.md.",
+  "artboards": [
+    {
+      "file": "01-aurora-native.html",
+      "title": "01 Aurora native · ΛXI",
+      "tradeoff": "Faithful to the bar you already like and cheap to implement; its own identity is limited to the logo until the palette changes",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "file": "02-quota-module.html",
+      "title": "02 Quota module · CLIProxyAPI",
+      "tradeoff": "One card per credential with all the detail of the CPA prototype; with many accounts the popover needs scrolling and filtering",
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}

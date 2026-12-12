@@ -1,0 +1,68 @@
+{
+  "id": "power-net",
+  "name": "Power and Network",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "ui",
+  "slot": "right",
+  "priority": 90,
+  "entry": "index.js",
+  "panel": "panel.js",
+  "sidebarSection": {
+    "entry": "section.js",
+    "title": "Power and network",
+    "order": 10
+  },
+  "execs": {
+    "power-options": {
+      "program": "explorer",
+      "args": ["ms-settings:powersleep"]
+    },
+    "wifi-settings": {
+      "program": "explorer",
+      "args": ["ms-settings:network-wifi"]
+    },
+    "network-settings": {
+      "program": "explorer",
+      "args": ["ms-settings:network-status"]
+    }
+  },
+  "permissions": {
+    "shell": ["explorer"],
+    "providers": ["battery", "network"]
+  },
+  "settings": {
+    "type": "object",
+    "properties": {
+      "lowThreshold": {
+        "type": "integer",
+        "default": 20,
+        "minimum": 5,
+        "maximum": 50,
+        "title": "Low battery (%)"
+      },
+      "criticalThreshold": {
+        "type": "integer",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 30,
+        "title": "Critical battery (%)"
+      },
+      "hideBatteryIfNone": {
+        "type": "boolean",
+        "default": true,
+        "title": "Hide unavailable battery"
+      },
+      "showSsid": {
+        "type": "boolean",
+        "default": true,
+        "title": "Show network name"
+      },
+      "showPercent": {
+        "type": "boolean",
+        "default": true,
+        "title": "Show battery percentage"
+      }
+    }
+  }
+}

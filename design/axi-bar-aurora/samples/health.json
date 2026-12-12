@@ -1,0 +1,142 @@
+{
+  "accounts": [
+    {
+      "auth_index": "ag1",
+      "disabled": false,
+      "host_status": "active",
+      "last_failure_at": "0001-01-01T00:00:00Z",
+      "last_success_at": "0001-01-01T00:00:00Z",
+      "name": "antigravity-ana@example.com.json",
+      "next_retry_after": "0001-01-01T00:00:00Z",
+      "provider": "antigravity",
+      "recent_failures": 0,
+      "routable": true,
+      "state": "healthy",
+      "unavailable": false
+    },
+    {
+      "auth_index": "ag2",
+      "disabled": false,
+      "host_status": "active",
+      "last_failure_at": "0001-01-01T00:00:00Z",
+      "last_success_at": "0001-01-01T00:00:00Z",
+      "name": "antigravity-beto@example.com.json",
+      "next_retry_after": "0001-01-01T00:00:00Z",
+      "provider": "antigravity",
+      "recent_failures": 0,
+      "routable": true,
+      "state": "healthy",
+      "unavailable": false
+    },
+    {
+      "auth_index": "ag3",
+      "disabled": false,
+      "host_status": "active",
+      "last_failure_at": "2026-11-17T22:19:32.895760483Z",
+      "last_status_code": 503,
+      "last_success_at": "0001-01-01T00:00:00Z",
+      "name": "antigravity-caro@example.com.json",
+      "next_retry_after": "0001-01-01T00:00:00Z",
+      "provider": "antigravity",
+      "recent_failures": 3,
+      "routable": true,
+      "state": "degraded",
+      "unavailable": false
+    },
+    {
+      "auth_index": "ag4",
+      "disabled": false,
+      "host_status": "active",
+      "last_failure_at": "0001-01-01T00:00:00Z",
+      "last_success_at": "0001-01-01T00:00:00Z",
+      "name": "antigravity-dani@example.com.json",
+      "next_retry_after": "2026-11-18T15:10:00Z",
+      "provider": "antigravity",
+      "recent_failures": 0,
+      "routable": false,
+      "state": "rate_limited",
+      "unavailable": false
+    },
+    {
+      "auth_index": "ag5",
+      "disabled": false,
+      "host_status": "error",
+      "last_failure_at": "2026-11-17T22:16:32.895764027Z",
+      "last_status_code": 401,
+      "last_success_at": "0001-01-01T00:00:00Z",
+      "name": "antigravity-eli@example.com.json",
+      "next_retry_after": "0001-01-01T00:00:00Z",
+      "provider": "antigravity",
+      "recent_failures": 1,
+      "routable": false,
+      "state": "unauthorized",
+      "unavailable": false
+    },
+    {
+      "auth_index": "cl1",
+      "disabled": false,
+      "host_status": "active",
+      "last_failure_at": "0001-01-01T00:00:00Z",
+      "last_success_at": "2026-11-17T22:19:32.895489875Z",
+      "name": "claude-laptop@mail.com.json",
+      "next_retry_after": "0001-01-01T00:00:00Z",
+      "provider": "claude",
+      "recent_failures": 0,
+      "routable": true,
+      "state": "healthy",
+      "unavailable": false
+    },
+    {
+      "auth_index": "cl2",
+      "disabled": false,
+      "host_status": "active",
+      "last_failure_at": "2026-11-17T22:20:32.895714383Z",
+      "last_status_code": 429,
+      "last_success_at": "0001-01-01T00:00:00Z",
+      "name": "claude-miguel@mail.com.json",
+      "next_retry_after": "2026-11-17T23:00:33.895714383Z",
+      "provider": "claude",
+      "recent_failures": 1,
+      "routable": false,
+      "state": "rate_limited",
+      "unavailable": false
+    },
+    {
+      "auth_index": "cx1",
+      "disabled": false,
+      "host_status": "active",
+      "last_failure_at": "0001-01-01T00:00:00Z",
+      "last_success_at": "0001-01-01T00:00:00Z",
+      "name": "codex-miguel@mail.com.json",
+      "next_retry_after": "0001-01-01T00:00:00Z",
+      "provider": "codex",
+      "recent_failures": 0,
+      "routable": true,
+      "state": "healthy",
+      "unavailable": false
+    }
+  ],
+  "by_provider": {
+    "antigravity": 5,
+    "claude": 2,
+    "codex": 1
+  },
+  "by_state": {
+    "degraded": 1,
+    "healthy": 4,
+    "rate_limited": 2,
+    "unauthorized": 1
+  },
+  "capacity": {
+    "degraded": 1,
+    "lost": 3,
+    "routable": 5,
+    "total": 8
+  },
+  "generated_at": "2026-11-17T22:22:33.397207851Z",
+  "page": {
+    "count": 8,
+    "next_cursor": "",
+    "total": 8
+  }
+}

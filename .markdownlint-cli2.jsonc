@@ -1,0 +1,21 @@
+{
+  "config": {
+    "MD013": false,
+    "MD033": false,
+    "MD060": false,
+  },
+  "globs": ["**/*.md"],
+  "ignores": [
+    "node_modules",
+    "design/**",
+    "spikes/**",
+    "odd/**",
+    "dist",
+    "dist-modules",
+    ".dist-modules-*",
+    "coverage",
+    "playwright-report",
+    "test-results",
+    ".atl",
+  ],
+}

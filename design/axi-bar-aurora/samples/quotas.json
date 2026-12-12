@@ -1,0 +1,271 @@
+{
+  "accounts": [
+    {
+      "auth_index": "ag1",
+      "credential_state": "active",
+      "email": "ana@example.com",
+      "fetched_at": "2026-11-17T22:22:33.396781067Z",
+      "models": [
+        {
+          "model": "claude-opus-4-6-thinking",
+          "remaining_percent": 50,
+          "reset_at": "2026-11-18T16:35:00Z"
+        },
+        {
+          "model": "claude-sonnet-4-6",
+          "remaining_percent": 50,
+          "reset_at": "2026-11-18T16:35:00Z"
+        },
+        {
+          "model": "gemini-3-flash",
+          "remaining_percent": 100,
+          "reset_at": "2026-11-18T19:10:00Z"
+        },
+        {
+          "model": "gemini-3-pro-high",
+          "remaining_percent": 100,
+          "reset_at": "2026-11-18T19:10:00Z"
+        },
+        {
+          "model": "gpt-oss-120b-medium",
+          "remaining_percent": 50,
+          "reset_at": "2026-11-18T16:35:00Z"
+        }
+      ],
+      "name": "antigravity-ana@example.com.json",
+      "project_id": "proj-ag1",
+      "provider": "antigravity",
+      "status": "available",
+      "supported": true
+    },
+    {
+      "auth_index": "ag2",
+      "credential_state": "active",
+      "email": "beto@example.com",
+      "fetched_at": "2026-11-17T22:22:33.396728412Z",
+      "models": [
+        {
+          "model": "claude-opus-4-6-thinking",
+          "remaining_percent": 40,
+          "reset_at": "2026-11-18T16:35:00Z"
+        },
+        {
+          "model": "claude-sonnet-4-6",
+          "remaining_percent": 40,
+          "reset_at": "2026-11-18T16:35:00Z"
+        },
+        {
+          "model": "gemini-3-flash",
+          "remaining_percent": 100,
+          "reset_at": "2026-11-18T19:10:00Z"
+        },
+        {
+          "model": "gemini-3-pro-high",
+          "remaining_percent": 80,
+          "reset_at": "2026-11-18T19:10:00Z"
+        },
+        {
+          "model": "gpt-oss-120b-medium",
+          "remaining_percent": 40,
+          "reset_at": "2026-11-18T16:35:00Z"
+        }
+      ],
+      "name": "antigravity-beto@example.com.json",
+      "project_id": "proj-ag2",
+      "provider": "antigravity",
+      "status": "available",
+      "supported": true
+    },
+    {
+      "auth_index": "ag3",
+      "credential_state": "active",
+      "email": "caro@example.com",
+      "fetched_at": "2026-11-17T22:22:33.39676634Z",
+      "models": [
+        {
+          "model": "claude-opus-4-6-thinking",
+          "remaining_percent": 10,
+          "reset_at": "2026-11-18T16:35:00Z"
+        },
+        {
+          "model": "claude-sonnet-4-6",
+          "remaining_percent": 10,
+          "reset_at": "2026-11-18T16:35:00Z"
+        },
+        {
+          "model": "gemini-3-flash",
+          "remaining_percent": 100,
+          "reset_at": "2026-11-18T19:10:00Z"
+        },
+        {
+          "model": "gemini-3-pro-high",
+          "remaining_percent": 20,
+          "reset_at": "2026-11-18T19:10:00Z"
+        },
+        {
+          "model": "gpt-oss-120b-medium",
+          "remaining_percent": 10,
+          "reset_at": "2026-11-18T16:35:00Z"
+        }
+      ],
+      "name": "antigravity-caro@example.com.json",
+      "project_id": "proj-ag3",
+      "provider": "antigravity",
+      "status": "available",
+      "supported": true
+    },
+    {
+      "auth_index": "ag4",
+      "credential_state": "active",
+      "email": "dani@example.com",
+      "fetched_at": "2026-11-17T22:22:33.396799592Z",
+      "models": [
+        {
+          "model": "claude-opus-4-6-thinking",
+          "remaining_percent": 0,
+          "reset_at": "2026-11-18T16:35:00Z"
+        },
+        {
+          "model": "claude-sonnet-4-6",
+          "remaining_percent": 0,
+          "reset_at": "2026-11-18T16:35:00Z"
+        },
+        {
+          "model": "gemini-3-flash",
+          "remaining_percent": 100,
+          "reset_at": "2026-11-18T19:10:00Z"
+        },
+        {
+          "model": "gemini-3-pro-high",
+          "remaining_percent": 0,
+          "reset_at": "2026-11-18T19:10:00Z"
+        },
+        {
+          "model": "gpt-oss-120b-medium",
+          "remaining_percent": 0,
+          "reset_at": "2026-11-18T16:35:00Z"
+        }
+      ],
+      "name": "antigravity-dani@example.com.json",
+      "project_id": "proj-ag4",
+      "provider": "antigravity",
+      "status": "available",
+      "supported": true
+    },
+    {
+      "auth_index": "ag5",
+      "credential_state": "error",
+      "email": "eli@example.com",
+      "error": {
+        "code": "quota_fetch_failed",
+        "message": "upstream HTTP 401: Unauthorized",
+        "upstream_status": 401
+      },
+      "fetched_at": "0001-01-01T00:00:00Z",
+      "name": "antigravity-eli@example.com.json",
+      "provider": "antigravity",
+      "status": "error",
+      "supported": true
+    },
+    {
+      "auth_index": "cl1",
+      "credential_state": "active",
+      "email": "laptop@mail.com",
+      "fetched_at": "2026-11-17T22:22:33.39674254Z",
+      "name": "claude-laptop@mail.com.json",
+      "provider": "claude",
+      "status": "available",
+      "supported": true,
+      "windows": [
+        {
+          "id": "five_hour",
+          "remaining_percent": 62,
+          "reset_at": "2026-11-18T16:42:00Z",
+          "used_percent": 38
+        },
+        {
+          "id": "seven_day",
+          "remaining_percent": 39,
+          "reset_at": "2026-11-21T19:30:00Z",
+          "used_percent": 61
+        }
+      ]
+    },
+    {
+      "auth_index": "cl2",
+      "credential_state": "active",
+      "email": "miguel@mail.com",
+      "fetched_at": "2026-11-17T22:22:33.396762812Z",
+      "name": "claude-miguel@mail.com.json",
+      "provider": "claude",
+      "status": "available",
+      "supported": true,
+      "windows": [
+        {
+          "id": "five_hour",
+          "remaining_percent": 0,
+          "reset_at": "2026-11-18T16:42:00Z",
+          "used_percent": 100
+        },
+        {
+          "id": "seven_day",
+          "remaining_percent": 12,
+          "reset_at": "2026-11-21T19:30:00Z",
+          "used_percent": 88
+        }
+      ]
+    },
+    {
+      "auth_index": "cx1",
+      "credential_state": "active",
+      "email": "miguel@mail.com",
+      "fetched_at": "2026-11-17T22:22:33.396709964Z",
+      "name": "codex-miguel@mail.com.json",
+      "plan": "plus",
+      "provider": "codex",
+      "status": "available",
+      "supported": true,
+      "windows": [
+        {
+          "id": "primary",
+          "remaining_percent": 18,
+          "reset_at": "2026-11-18T16:07:00Z",
+          "used_percent": 82,
+          "window_seconds": 18000
+        },
+        {
+          "id": "secondary",
+          "remaining_percent": 59,
+          "reset_at": "2026-11-22T17:30:00Z",
+          "used_percent": 41,
+          "window_seconds": 604800
+        }
+      ]
+    }
+  ],
+  "cache_ttl": "30m0s",
+  "cached": false,
+  "generated_at": "2026-11-17T22:22:33.396805189Z",
+  "page": {
+    "count": 8,
+    "total": 8
+  },
+  "refresh_mode": "request-triggered",
+  "summary": {
+    "available": 7,
+    "by_provider": {
+      "antigravity": 5,
+      "claude": 2,
+      "codex": 1
+    },
+    "by_status": {
+      "available": 7,
+      "error": 1
+    },
+    "disabled": 0,
+    "errors": 1,
+    "exhausted": 0,
+    "supported": 8,
+    "total": 8
+  }
+}

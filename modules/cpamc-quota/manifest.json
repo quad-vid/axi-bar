@@ -1,0 +1,98 @@
+{
+  "id": "cpamc-quota",
+  "name": "AI quotas",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "kind": "ui",
+  "description": "Limits of your AI plans, read from the cpa-quota-api-extension plugin",
+  "slot": "right",
+  "priority": 15,
+  "entry": "index.js",
+  "panel": "panel.js",
+  "sidebarSection": {
+    "entry": "section.js",
+    "title": "AI quotas",
+    "order": 25
+  },
+  "permissions": {
+    "http": ["http://127.0.0.1:8317"],
+    "secrets": ["cpa-management-key"],
+    "toast": true
+  },
+  "settings": {
+    "type": "object",
+    "properties": {
+      "baseUrl": {
+        "type": "string",
+        "default": "http://127.0.0.1:8317/v0/management/plugins/cpa-quota-api-extension/v1",
+        "title": "Plugin URL",
+        "description": "Must stay on http://127.0.0.1:8317 (the declared origin)."
+      },
+      "managementKey": {
+        "type": "string",
+        "default": "",
+        "title": "CPA management key",
+        "x-axi-secret": "cpa-management-key"
+      },
+      "refreshSeconds": {
+        "type": "integer",
+        "default": 120,
+        "minimum": 60,
+        "maximum": 900,
+        "title": "Read the plugin every (s)",
+        "description": "Reads the plugin's cache only; it never queries the providers."
+      },
+      "warnBelow": {
+        "type": "integer",
+        "default": 25,
+        "minimum": 5,
+        "maximum": 50,
+        "title": "Warn below (%)"
+      },
+      "criticalBelow": {
+        "type": "integer",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 30,
+        "title": "Critical below (%)"
+      },
+      "hidden": {
+        "type": "array",
+        "items": { "type": "string" },
+        "default": [],
+        "title": "Hidden accounts (auth_index)"
+      },
+      "notify": {
+        "type": "object",
+        "title": "Windows notifications",
+        "properties": {
+          "quotaCritical": {
+            "type": "boolean",
+            "default": true,
+            "title": "Quota below critical"
+          },
+          "rateLimited": {
+            "type": "boolean",
+            "default": true,
+            "title": "Account rate limited"
+          },
+          "unauthorized": {
+            "type": "boolean",
+            "default": true,
+            "title": "Account unauthorized"
+          },
+          "degraded": {
+            "type": "boolean",
+            "default": false,
+            "title": "Account degraded"
+          },
+          "recovery": {
+            "type": "boolean",
+            "default": false,
+            "title": "When it recovers"
+          }
+        }
+      }
+    }
+  }
+}

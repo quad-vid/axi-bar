@@ -1,0 +1,326 @@
+{
+  "clock": {
+    "name": "md-clock_outline",
+    "codepoint": "U+F0150"
+  },
+  "media_prev": {
+    "name": "md-skip_previous",
+    "codepoint": "U+F04AE"
+  },
+  "media_play": {
+    "name": "md-play",
+    "codepoint": "U+F040A"
+  },
+  "media_pause": {
+    "name": "md-pause",
+    "codepoint": "U+F03E4"
+  },
+  "media_next": {
+    "name": "md-skip_next",
+    "codepoint": "U+F04AD"
+  },
+  "media_music": {
+    "name": "md-music_note",
+    "codepoint": "U+F0387"
+  },
+  "tasks": {
+    "name": "md-checkbox_marked_outline",
+    "codepoint": "U+F0135"
+  },
+  "check": {
+    "name": "md-check",
+    "codepoint": "U+F012C"
+  },
+  "launcher_apps": {
+    "name": "md-apps",
+    "codepoint": "U+F003B"
+  },
+  "cpu": {
+    "name": "md-cpu_64_bit",
+    "codepoint": "U+F0EE0"
+  },
+  "memory": {
+    "name": "md-memory",
+    "codepoint": "U+F035B"
+  },
+  "volume_0": {
+    "name": "md-volume_off",
+    "codepoint": "U+F0581"
+  },
+  "volume_1": {
+    "name": "md-volume_low",
+    "codepoint": "U+F057F"
+  },
+  "volume_2": {
+    "name": "md-volume_medium",
+    "codepoint": "U+F0580"
+  },
+  "volume_3": {
+    "name": "md-volume_high",
+    "codepoint": "U+F057E"
+  },
+  "wifi_0": {
+    "name": "md-wifi_strength_outline",
+    "codepoint": "U+F092F"
+  },
+  "wifi_1": {
+    "name": "md-wifi_strength_1",
+    "codepoint": "U+F091F"
+  },
+  "wifi_2": {
+    "name": "md-wifi_strength_2",
+    "codepoint": "U+F0922"
+  },
+  "wifi_3": {
+    "name": "md-wifi_strength_3",
+    "codepoint": "U+F0925"
+  },
+  "wifi_4": {
+    "name": "md-wifi_strength_4",
+    "codepoint": "U+F0928"
+  },
+  "wifi_disconnected": {
+    "name": "md-wifi_strength_off_outline",
+    "codepoint": "U+F092E"
+  },
+  "ethernet": {
+    "name": "md-ethernet_cable",
+    "codepoint": "U+F0201"
+  },
+  "bluetooth": {
+    "name": "md-bluetooth",
+    "codepoint": "U+F00AF"
+  },
+  "bluetooth_connected": {
+    "name": "md-bluetooth_connect",
+    "codepoint": "U+F00B1"
+  },
+  "bluetooth_off": {
+    "name": "md-bluetooth_off",
+    "codepoint": "U+F00B2"
+  },
+  "battery_alert": {
+    "name": "md-battery_alert",
+    "codepoint": "U+F0083"
+  },
+  "weather_sunny": {
+    "name": "md-weather_sunny",
+    "codepoint": "U+F0599"
+  },
+  "weather_night": {
+    "name": "md-weather_night",
+    "codepoint": "U+F0594"
+  },
+  "weather_cloudy": {
+    "name": "md-weather_cloudy",
+    "codepoint": "U+F0590"
+  },
+  "weather_partly_cloudy": {
+    "name": "md-weather_partly_cloudy",
+    "codepoint": "U+F0595"
+  },
+  "weather_rain": {
+    "name": "md-weather_rainy",
+    "codepoint": "U+F0597"
+  },
+  "weather_snow": {
+    "name": "md-weather_snowy",
+    "codepoint": "U+F0598"
+  },
+  "weather_lightning": {
+    "name": "md-weather_lightning",
+    "codepoint": "U+F0593"
+  },
+  "cloud": {
+    "name": "md-cloud_outline",
+    "codepoint": "U+F0163"
+  },
+  "systray": {
+    "name": "md-tray_full",
+    "codepoint": "U+F1296"
+  },
+  "sidebar_toggle": {
+    "name": "md-page_layout_sidebar_right",
+    "codepoint": "U+F06FE"
+  },
+  "layout": {
+    "name": "md-view_dashboard_outline",
+    "codepoint": "U+F0A1D"
+  },
+  "settings_gear": {
+    "name": "md-cog_outline",
+    "codepoint": "U+F08BB"
+  },
+  "close": {
+    "name": "md-close",
+    "codepoint": "U+F0156"
+  },
+  "chevron_up": {
+    "name": "md-chevron_up",
+    "codepoint": "U+F0143"
+  },
+  "chevron_down": {
+    "name": "md-chevron_down",
+    "codepoint": "U+F0140"
+  },
+  "chevron_left": {
+    "name": "md-chevron_left",
+    "codepoint": "U+F0141"
+  },
+  "chevron_right": {
+    "name": "md-chevron_right",
+    "codepoint": "U+F0142"
+  },
+  "warning_alert": {
+    "name": "md-alert_outline",
+    "codepoint": "U+F002A"
+  },
+  "info": {
+    "name": "md-information_outline",
+    "codepoint": "U+F02FD"
+  },
+  "refresh": {
+    "name": "md-refresh",
+    "codepoint": "U+F0450"
+  },
+  "gauge_quota": {
+    "name": "md-gauge",
+    "codepoint": "U+F029A"
+  },
+  "bolt": {
+    "name": "md-flash",
+    "codepoint": "U+F0241"
+  },
+  "thermometer": {
+    "name": "md-thermometer",
+    "codepoint": "U+F050F"
+  },
+  "pulse": {
+    "name": "md-pulse",
+    "codepoint": "U+F0430"
+  },
+  "terminal": {
+    "name": "md-console",
+    "codepoint": "U+F018D"
+  },
+  "code": {
+    "name": "md-code_tags",
+    "codepoint": "U+F0174"
+  },
+  "folder": {
+    "name": "md-folder_outline",
+    "codepoint": "U+F0256"
+  },
+  "lock": {
+    "name": "md-lock_outline",
+    "codepoint": "U+F0341"
+  },
+  "shield": {
+    "name": "md-shield_lock_outline",
+    "codepoint": "U+F0CCC"
+  },
+  "key": {
+    "name": "md-key_outline",
+    "codepoint": "U+F0DD6"
+  },
+  "plug": {
+    "name": "md-power_plug_outline",
+    "codepoint": "U+F1425"
+  },
+  "palette": {
+    "name": "md-palette_outline",
+    "codepoint": "U+F0E0C"
+  },
+  "puzzle": {
+    "name": "md-puzzle_outline",
+    "codepoint": "U+F0A66"
+  },
+  "screenshot": {
+    "name": "md-camera",
+    "codepoint": "U+F0100"
+  },
+  "note": {
+    "name": "md-note_text_outline",
+    "codepoint": "U+F11D7"
+  },
+  "undo": {
+    "name": "md-undo",
+    "codepoint": "U+F054C"
+  },
+  "arrow_up": {
+    "name": "md-arrow_up",
+    "codepoint": "U+F005D"
+  },
+  "arrow_down": {
+    "name": "md-arrow_down",
+    "codepoint": "U+F0045"
+  },
+  "eye_off": {
+    "name": "md-eye_off_outline",
+    "codepoint": "U+F06D1"
+  },
+  "windows_logo_alt": {
+    "name": "md-microsoft_windows",
+    "codepoint": "U+F05B3"
+  },
+  "window": {
+    "name": "md-application_outline",
+    "codepoint": "U+F0614"
+  },
+  "ethernet_off": {
+    "name": "md-lan_disconnect",
+    "codepoint": "U+F0319"
+  },
+  "gpu": {
+    "name": "md-expansion_card",
+    "codepoint": "U+F08AE"
+  },
+  "question": {
+    "name": "md-help_circle_outline",
+    "codepoint": "U+F0625"
+  },
+  "battery_0": {
+    "name": "md-battery_outline",
+    "codepoint": "U+F008E"
+  },
+  "battery_1": {
+    "name": "md-battery_20",
+    "codepoint": "U+F007B"
+  },
+  "battery_2": {
+    "name": "md-battery_50",
+    "codepoint": "U+F007E"
+  },
+  "battery_3": {
+    "name": "md-battery_80",
+    "codepoint": "U+F0081"
+  },
+  "battery_4": {
+    "name": "md-battery",
+    "codepoint": "U+F0079"
+  },
+  "battery_charging_0": {
+    "name": "md-battery_charging_outline",
+    "codepoint": "U+F089F"
+  },
+  "battery_charging_1": {
+    "name": "md-battery_charging_20",
+    "codepoint": "U+F0086"
+  },
+  "battery_charging_2": {
+    "name": "md-battery_charging_50",
+    "codepoint": "U+F089D"
+  },
+  "battery_charging_3": {
+    "name": "md-battery_charging_80",
+    "codepoint": "U+F008A"
+  },
+  "battery_charging_4": {
+    "name": "md-battery_charging_100",
+    "codepoint": "U+F0085"
+  },
+  "battery_charging": {
+    "name": "md-battery_charging",
+    "codepoint": "U+F0084"
+  }
+}

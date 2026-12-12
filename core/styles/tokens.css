@@ -1,0 +1,40 @@
+/* --axi-* tokens, copied 1:1 from design/axi-bar-aurora/01-aurora-native.html (:root). */
+:root {
+  --axi-bg: rgba(17 17 27 / 0.86);
+  /* Text-heavy windows (settings) sit over other apps, not the wallpaper: no see-through. */
+  --axi-bg-solid: #11111b;
+  --axi-hover: rgba(255 255 255 / 0.07);
+  --axi-pressed: rgba(255 255 255 / 0.12);
+  --axi-tint: rgba(255 255 255 / 0.04);
+  --axi-border: rgba(255 255 255 / 0.08);
+  --axi-scroll-thumb: rgba(255 255 255 / 0.18);
+  --axi-scroll-thumb-hover: rgba(255 255 255 / 0.32);
+  --axi-text: #cdd6f4;
+  --axi-text-dim: #8f94ad; /* Aurora #7f849c, lightened for AA contrast on the island */
+  --axi-on-accent: #11111b;
+  --axi-accent: #8dbcff;
+  --axi-accent-2: #b4befe;
+  --axi-teal: #94e2d5;
+  --axi-green: #a6e3a1;
+  --axi-yellow: #f9e2af;
+  --axi-peach: #fab387;
+  --axi-red: #f38ba8;
+  --axi-mauve: #cba6f7;
+  --axi-pink: #f5c2e7;
+  --axi-sky: #89dceb;
+  --axi-state-active: var(--axi-accent);
+  --axi-state-warning: var(--axi-yellow);
+  --axi-state-critical: var(--axi-red);
+  --axi-state-muted: var(--axi-text-dim);
+  --axi-radius: 10px;
+  --axi-chip-radius: 7px;
+  --axi-bar-height: 32px;
+  --axi-font-size: 12px;
+  --axi-icon-size: 13px;
+  --axi-shadow: 0 6px 18px rgba(0 0 0 / 0.35), inset 0 1px 0 rgba(255 255 255 / 0.04);
+  --axi-focused: linear-gradient(135deg, var(--axi-accent), var(--axi-accent-2));
+  --axi-glow: 0 0 10px rgba(141 188 255 / 0.35);
+  --axi-ease: 160ms ease;
+  --axi-font: 'Segoe UI Variable Text', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+  --axi-mono: 'Cascadia Mono', Consolas, ui-monospace, monospace;
+}

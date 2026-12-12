@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>axi-bar · 03 Tasks and time</title>
+<style>
+/* ═══ Tokens --axi-* (1:1 with Aurora; same as 01 and 02) ═══ */
+:root {
+  --axi-bg: rgba(17 17 27 / 0.86);
+  --axi-solid: #14151f;
+  --axi-hover: rgba(255 255 255 / 0.07);
+  --axi-pressed: rgba(255 255 255 / 0.12);
+  --axi-tint: rgba(255 255 255 / 0.04);
+  --axi-border: rgba(255 255 255 / 0.08);
+  --axi-text: #cdd6f4;
+  --axi-text-dim: #8f94ad;
+  --axi-on-accent: #11111b;
+  --axi-accent: #8dbcff;
+  --axi-accent-2: #b4befe;
+  --axi-teal: #94e2d5; --axi-green: #a6e3a1; --axi-yellow: #f9e2af; --axi-peach: #fab387;
+  --axi-red: #f38ba8; --axi-mauve: #cba6f7; --axi-sky: #89dceb;
+  --axi-radius: 10px;
+  --axi-chip-radius: 7px;
+  --axi-bar-height: 32px;
+  --axi-font-size: 12px;
+  --axi-shadow: 0 6px 18px rgba(0 0 0 / 0.35), inset 0 1px 0 rgba(255 255 255 / 0.04);
+  --axi-focused: linear-gradient(135deg, var(--axi-accent), var(--axi-accent-2));
+  --axi-glow: 0 0 10px rgba(141 188 255 / 0.35);
+  --axi-ease: 160ms ease;
+  --axi-sidebar-w: 400px;
+  --axi-win-bg: #1b1d2a; --axi-win-bar: #222538; --axi-win-border: #2b2f44; --axi-win-text: #8a8fb0;
+  --axi-font: 'Segoe UI Variable Text', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+  --axi-mono: 'Cascadia Mono', Consolas, ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  min-width: 1100px; position: relative; overflow: hidden;
+  font-family: var(--axi-font); font-size: var(--axi-font-size); font-weight: 500;
+  color: var(--axi-text); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(1200px 700px at 78% 18%, #2a3150 0%, transparent 60%),
+    radial-gradient(900px 600px at 12% 90%, #23283d 0%, transparent 60%),
+    linear-gradient(160deg, #161824, #0d0e15);
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+input, select, textarea { font: inherit; color: var(--axi-text); }
+:focus-visible { outline: 2px solid var(--axi-accent); outline-offset: 2px; border-radius: var(--axi-chip-radius); }
+svg.i { width: 13px; height: 13px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dim { color: var(--axi-text-dim); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ═══ Simulated desktop ═══ */
+.desktop { position: absolute; inset: 44px 8px 8px 8px; display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; transition: right var(--axi-ease); }
+body.side-open .desktop { right: calc(var(--axi-sidebar-w) + 8px); }
+.win { background: var(--axi-win-bg); border: 1px solid var(--axi-win-border); border-radius: var(--axi-chip-radius); color: var(--axi-win-text); font-family: var(--axi-mono); font-size: 12px; overflow: hidden; min-width: 0; }
+.win.main { grid-row: 1 / 3; border-color: var(--axi-accent); }
+.win .wt { height: 26px; display: flex; align-items: center; padding: 0 10px; background: var(--axi-win-bar); border-bottom: 1px solid var(--axi-win-border); font-family: var(--axi-font); font-size: 11px; }
+.win .wb { padding: 12px 16px; line-height: 1.7; }
+
+/* ═══ Aurora pieces ═══ */
+.island { position: relative; background: var(--axi-bg); border: 1px solid var(--axi-border); border-radius: var(--axi-radius); box-shadow: var(--axi-shadow); }
+.island::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(141 188 255 / 0.55) 30%, rgba(180 190 254 / 0.55) 70%, transparent); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: var(--axi-chip-radius); white-space: nowrap; position: relative; transition: background 120ms ease, color 120ms ease; }
+button.chip:hover { background: var(--axi-hover); }
+button.chip:active { background: var(--axi-pressed); }
+.chip.tall { height: 28px; padding: 0 10px; }
+.chip.tint { background: var(--axi-tint); }
+.chip.tint:hover { background: var(--axi-hover); }
+.is-on { color: var(--axi-on-accent) !important; background: var(--axi-focused) !important; box-shadow: var(--axi-glow); font-weight: 600; }
+.meter { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 2px; border-radius: 2px; background: rgba(255 255 255 / 0.08); overflow: hidden; }
+.meter > span { display: block; height: 100%; border-radius: 2px; background: currentColor; transition: width 600ms ease; }
+.sep { width: 1px; height: 14px; margin: 0 3px; background: var(--axi-border); flex: none; }
+.st-warning { color: var(--axi-yellow); }
+.st-critical { color: var(--axi-red); }
+.st-muted { color: var(--axi-text-dim); }
+.st-active { color: var(--axi-accent); }
+.badge { position: absolute; top: -4px; right: -4px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 7px; background: var(--axi-red); color: var(--axi-on-accent); font-size: 9px; font-weight: 700; display: grid; place-items: center; }
+
+/* ═══ Bar ═══ */
+.bar { position: absolute; top: 4px; left: 0; right: 0; height: var(--axi-bar-height); padding: 0 6px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; z-index: 20; }
+.bar .island { display: flex; align-items: center; height: 100%; padding: 0 5px; gap: 3px; }
+.bar .left { justify-self: start; } .bar .center { justify-self: center; } .bar .right { justify-self: end; }
+.logo { padding: 0 8px; color: var(--axi-accent); font-weight: 800; font-size: 13px; letter-spacing: .04em; }
+.ws { height: 22px; min-width: 22px; padding: 0 7px; border-radius: var(--axi-chip-radius); color: var(--axi-text-dim); font-weight: 600; background: var(--axi-tint); display: grid; place-items: center; }
+.ws.focused { min-width: 30px; color: var(--axi-on-accent); background: var(--axi-focused); box-shadow: var(--axi-glow); }
+#nowChip { max-width: 360px; }
+#nowChip .t { overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+#nowChip.st-normal { color: var(--axi-text); }
+
+/* ═══ Popover ═══ */
+.popover, .sidebar { background: rgba(17 17 27 / 0.97); }
+.popover { position: absolute; top: 44px; width: 392px; max-height: calc(100vh - 60px); overflow: auto; z-index: 30; padding: 12px; display: none; }
+.popover.open { display: block; }
+.sec-h { display: flex; align-items: center; gap: 6px; margin: 4px 2px 8px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--axi-text-dim); }
+.sec-h .r { margin-left: auto; text-transform: none; letter-spacing: 0; }
+.card { background: var(--axi-tint); border-radius: var(--axi-chip-radius); padding: 10px 12px; margin-bottom: 10px; }
+.card .title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.card .big { font-size: 26px; font-weight: 600; letter-spacing: -.01em; margin: 4px 0 2px; }
+.card .sub { color: var(--axi-text-dim); }
+.pbar { position: relative; height: 4px; border-radius: 2px; background: rgba(255 255 255 / .08); overflow: hidden; margin: 8px 0 4px; }
+.pbar > span { display: block; height: 100%; background: currentColor; border-radius: 2px; transition: width 600ms ease; }
+.row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.btn { height: 26px; padding: 0 10px; border-radius: var(--axi-chip-radius); background: var(--axi-tint); display: inline-flex; align-items: center; gap: 5px; transition: background var(--axi-ease); }
+.btn:hover { background: var(--axi-hover); }
+.btn:active { background: var(--axi-pressed); }
+.btn.primary { color: var(--axi-on-accent); background: var(--axi-focused); font-weight: 600; }
+.btn.warn { color: var(--axi-yellow); }
+.btn.sm { height: 22px; padding: 0 7px; font-size: 11px; }
+.conflict { margin-top: 10px; padding: 8px 10px; border-radius: var(--axi-chip-radius); background: rgba(249 226 175 / .08); color: var(--axi-yellow); }
+.conflict .row { margin-top: 6px; }
+.list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.li { display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 8px; min-height: 26px; padding: 2px 8px; border-radius: var(--axi-chip-radius); }
+.li:hover { background: var(--axi-tint); }
+.li .tt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+.li.done .tt { text-decoration: line-through; color: var(--axi-text-dim); }
+.li.cur { background: rgba(141 188 255 / .08); }
+.li.clash .hh { color: var(--axi-yellow); }
+.li.overdue .hh, .li.overdue .tt { color: var(--axi-red); }
+.tag { font-size: 10px; padding: 1px 5px; border-radius: 4px; background: var(--axi-tint); color: var(--axi-text-dim); }
+.tag.ok { color: var(--axi-green); } .tag.late { color: var(--axi-peach); } .tag.skip { color: var(--axi-red); } .tag.def { color: var(--axi-mauve); } .tag.snz { color: var(--axi-sky); }
+.empty { color: var(--axi-text-dim); padding: 4px 8px 10px; }
+
+/* ═══ Sidebar ═══ */
+.sidebar { position: absolute; top: 44px; right: 8px; bottom: 8px; width: var(--axi-sidebar-w); z-index: 25; padding: 12px; overflow: auto; display: none; }
+body.side-open .sidebar { display: block; }
+.side-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; font-weight: 600; }
+.side-h .k { margin-left: auto; font-weight: 500; color: var(--axi-text-dim); font-size: 11px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+.stat { background: var(--axi-tint); border-radius: var(--axi-chip-radius); padding: 8px 10px; }
+.stat b { display: block; font-size: 18px; font-weight: 600; }
+.stat span { color: var(--axi-text-dim); font-size: 11px; }
+.nowline { display: flex; align-items: center; gap: 6px; color: var(--axi-accent); font-size: 11px; padding: 2px 8px; }
+.nowline::after { content: ''; flex: 1; height: 1px; background: var(--axi-accent); opacity: .6; }
+.cb { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--axi-text-dim); display: grid; place-items: center; flex: none; }
+.cb.on { background: var(--axi-focused); border-color: transparent; color: var(--axi-on-accent); }
+.habit { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 6px; padding: 3px 8px; border-radius: var(--axi-chip-radius); }
+.habit:hover { background: var(--axi-tint); }
+.habit .n { min-width: 2ch; text-align: right; font-weight: 600; }
+
+/* ═══ Toasts (they simulate Windows notifications, they are not axi) ═══ */
+.toasts { position: fixed; right: 16px; bottom: 16px; width: 360px; display: flex; flex-direction: column; gap: 8px; z-index: 60; }
+.toast { background: #2b2b2b; color: #fff; border: 1px solid #3a3a3a; border-radius: 8px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0 0 0 / .5); font-family: 'Segoe UI', system-ui, sans-serif; animation: tin 200ms ease; }
+.toast .app { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #c8c8c8; margin-bottom: 6px; }
+.toast .app b { color: var(--axi-accent); }
+.toast .app .x { margin-left: auto; color: #aaa; }
+.toast h4 { margin: 0 0 3px; font-size: 13px; font-weight: 600; }
+.toast p { margin: 0; font-size: 12px; color: #ddd; white-space: pre-line; }
+@keyframes tin { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ═══ Simulation panel (not part of the product) ═══ */
+.sim { position: fixed; left: 16px; bottom: 16px; width: 360px; max-height: calc(100vh - 70px); overflow: auto; z-index: 50; background: #0b0c12f2; border: 1px dashed #4a5070; border-radius: 10px; padding: 10px 12px; font-size: 12px; }
+.sim.collapsed .body { display: none; }
+.sim h3 { margin: 0; font-size: 12px; display: flex; align-items: center; gap: 8px; color: var(--axi-peach); letter-spacing: .04em; }
+.sim h3 .r { margin-left: auto; }
+.sim .clock { font-size: 22px; font-weight: 600; margin: 8px 0 4px; }
+.sim fieldset { border: 0; border-top: 1px solid var(--axi-border); margin: 10px 0 0; padding: 8px 0 0; }
+.sim legend { padding: 0 4px 0 0; color: var(--axi-text-dim); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.sim .row { margin-top: 4px; }
+.sim .btn.sel { color: var(--axi-on-accent); background: var(--axi-focused); font-weight: 600; }
+.sim input[type=text], .sim input[type=time], .sim input[type=number], .sim textarea { background: var(--axi-tint); border: 1px solid var(--axi-border); border-radius: 6px; height: 26px; padding: 0 6px; }
+.sim textarea { width: 100%; height: 64px; padding: 6px; resize: vertical; }
+.sim label { display: inline-flex; align-items: center; gap: 5px; }
+.sim .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.sim .grid2 label { display: flex; flex-direction: column; align-items: stretch; gap: 2px; color: var(--axi-text-dim); font-size: 11px; }
+.sim .log { font-family: var(--axi-mono); font-size: 11px; color: var(--axi-text-dim); max-height: 140px; overflow: auto; line-height: 1.5; }
+.sim .checks label { display: flex; align-items: flex-start; gap: 6px; margin: 3px 0; line-height: 1.35; }
+.sim .checks input { margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<!-- Desktop -->
+<div class="desktop" aria-hidden="true">
+  <div class="win main"><div class="wt">WindowsTerminal · pi</div><div class="wb">$ pnpm check<br>✓ format · lint · typecheck · test<br><br>Sample windows: the prototype lives in the bar.</div></div>
+  <div class="win"><div class="wt">Super Productivity</div><div class="wb">Today · 9 timed tasks<br>(simulated source of truth)</div></div>
+  <div class="win"><div class="wt">Obsidian</div><div class="wb">notes…</div></div>
+</div>
+
+<!-- Bar -->
+<header class="bar">
+  <nav class="island left" aria-label="Left">
+    <span class="chip logo">ΛXI</span>
+    <span class="ws focused">1</span><span class="ws">2</span><span class="ws">3</span>
+    <span class="sep"></span><span class="chip dim">WindowsTerminal · pi</span>
+  </nav>
+  <div class="island center">
+    <span class="chip" id="barClock"></span>
+    <span class="sep"></span>
+    <button class="chip" id="nowChip" data-act="togglePopover" aria-haspopup="dialog" aria-expanded="false" title="Now (Alt+Shift+A)"></button>
+  </div>
+  <div class="island right">
+    <span class="chip"><span style="color:var(--axi-peach)">CPU</span> 23 %</span>
+    <span class="chip"><span style="color:var(--axi-mauve)">RAM</span> 61 %</span>
+    <span class="chip"><span style="color:var(--axi-green)">BAT</span> 64 %</span>
+    <span class="sep"></span>
+    <button class="chip" id="sideBtn" data-act="toggleSidebar" title="Control center (Alt+Shift+C)" aria-pressed="false">
+      <svg class="i" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M10 3v10"/></svg>
+    </button>
+  </div>
+</header>
+
+<section class="island popover" id="popover" role="dialog" aria-label="Now"></section>
+<aside class="island sidebar" id="sidebar" aria-label="Control center"></aside>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- Simulation panel -->
+<section class="sim" id="sim" aria-label="Simulation">
+  <h3>SIMULATION <span class="dim" style="font-weight:500;letter-spacing:0">· not part of the bar</span>
+    <button class="btn sm r" data-act="toggleSim" id="simToggle">Hide</button></h3>
+  <div class="body">
+    <div class="clock" id="simClock"></div>
+    <div class="row" id="speeds">
+      <button class="btn sm" data-act="speed" data-v="0">Pause</button>
+      <button class="btn sm" data-act="speed" data-v="1">×1</button>
+      <button class="btn sm" data-act="speed" data-v="10">×10</button>
+      <button class="btn sm" data-act="speed" data-v="60">×60</button>
+      <button class="btn sm" data-act="speed" data-v="120">×120</button>
+    </div>
+    <div class="row">
+      <button class="btn sm" data-act="jump" data-v="1">+1 min</button>
+      <button class="btn sm" data-act="jump" data-v="5">+5 min</button>
+      <button class="btn sm warn" data-act="jump" data-v="30" title="Advances the clock without the bar processing anything: as if Zebar had been closed">+30 min with the bar closed</button>
+    </div>
+    <div class="row"><label>Go to <input type="time" id="goTime"></label><button class="btn sm" data-act="goTime">Go</button></div>
+
+    <fieldset><legend>Module settings</legend>
+      <div class="row">In focus, reminders:
+        <button class="btn sm" data-act="policy" data-v="notify">still fire</button>
+        <button class="btn sm" data-act="policy" data-v="defer">wait for the break</button>
+      </div>
+      <div class="row"><label>Minimum focus <input type="number" id="minFocus" min="5" max="90" step="5" style="width:56px"> min</label>
+        <label>Late reminder window <input type="number" id="maxLate" min="5" max="240" step="5" style="width:56px"> min</label></div>
+    </fieldset>
+
+    <fieldset><legend>Add a timed task (as in SP)</legend>
+      <div class="grid2">
+        <label style="grid-column:1/3">Title <input type="text" id="nTitle" placeholder="Take the clothes out of the washer"></label>
+        <label>Time <input type="time" id="nTime"></label>
+        <label>Duration (min) <input type="number" id="nEst" value="15" min="5" step="5"></label>
+        <label>Reminder before (min, empty = no reminder) <input type="number" id="nRemind" value="5" min="0" step="5"></label>
+        <label style="flex-direction:row;align-items:center;margin-top:14px"><input type="checkbox" id="nRoutine"> Routine</label>
+      </div>
+      <div class="row"><button class="btn sm" data-act="addTask">Add</button>
+        <button class="btn sm" data-act="addIn" data-v="3">Add “Test” in 3 min</button></div>
+    </fieldset>
+
+    <fieldset><legend>What to validate</legend>
+      <div class="checks" id="checks"></div>
+      <textarea id="notes" placeholder="Notes: what is too much, what is missing, what is confusing…"></textarea>
+    </fieldset>
+
+    <fieldset><legend>Log</legend><div class="log" id="log"></div></fieldset>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sm warn" data-act="reset">Reset demo</button>
+      <span class="dim">The state is saved in the browser. Open another tab to see two windows match.</span>
+    </div>
+  </div>
+</section>
+
+<script>
+'use strict';
+const MIN = 60000;
+const KEY = 'axi.tasks.proto.v1';
+const CHECKS = [
+  ['p1', 'P1 · From the bar I see what is due and how long is left (and it changes color near the end and when I go over)'],
+  ['p2', 'P2 · With no task in progress I see the countdown to the next one; in the popover, the upcoming ones'],
+  ['p3', 'P3 · I get the advance reminder and the on-time one; with “bar closed” they arrive late and grouped'],
+  ['p3b', 'P3 · I can snooze a reminder +10 min from “Today’s reminders”'],
+  ['p4', 'P4 · +5/+10/+15 extends; if it clashes, I choose between what fits, pushing or extending anyway'],
+  ['p5', 'P5 · Focus: minimum with countdown, then overtime, suggested break and break overrun'],
+  ['p5b', 'P5 · With “wait for the break”, reminders during focus are grouped when the break starts'],
+  ['p6', 'P6 · In “Today” (sidebar) I see the day, mark routines and add habits'],
+  ['sync', 'Two tabs show the same state (like bar, popover and sidebar in Zebar)'],
+];
+
+/* ─── State (in the product: ctx.state, shared between windows) ─── */
+let S;
+function at(base, h, m) { const d = new Date(base); d.setHours(h, m, 0, 0); return d.getTime(); }
+function seed() {
+  const real = Date.now();
+  const start = at(real, 18, 20);
+  const T = (id, title, h, m, est, remind, routine, done) => ({ id: 'sp:' + id, title, start: at(start, h, m), est, ext: 0, remind, routine: !!routine, done: !!done });
+  const s = {
+    v: 1,
+    clock: { realAt: real, simAt: start, speed: 1 },
+    tasks: [
+      T('lunch', 'Lunch', 13, 0, 45, 0, true, true),
+      T('report', 'Quarterly report', 17, 30, 60, null),
+      T('pr', 'Review backups PR', 18, 30, 20, 5),
+      T('washer', 'Start the washing machine (shirts)', 19, 0, 10, 5, true),
+      T('cook', 'Prepare dinner', 19, 45, 30, 10, true),
+      T('dinner', 'Have dinner', 20, 15, 30, 0, true),
+      T('hang', 'Hang the laundry', 20, 50, 15, 5, true),
+      T('english', 'English · daily practice', 21, 15, 45, 5, true),
+      T('rest', 'Rest before 11', 22, 45, 15, 10, true),
+    ],
+    habits: [
+      { id: 'anki', title: 'Anki 15 min', count: 0 },
+      { id: 'exercise', title: 'Exercise routine', count: 1 },
+      { id: 'english', title: 'English exercises', count: 0 },
+      { id: 'posture', title: 'Posture + 1 min meditation', count: 0 },
+    ],
+    focus: null, focusLog: [], cycles: 0,
+    fired: {}, snooze: {}, deferred: [],
+    settings: { policy: 'notify', minFocus: 25, maxLate: 60 },
+    log: [], checks: {}, notes: '',
+  };
+  // First cycle without reminders: anything that already happened before the demo opened does not fire.
+  S = s;
+  for (const f of allFires()) if (f.at <= start) s.fired[f.id] = { status: 'ok', at: f.at };
+  return s;
+}
+function load() {
+  try { const raw = localStorage.getItem(KEY); if (raw) { const s = JSON.parse(raw); if (s && s.v === 1) return s; } } catch (e) { /* no storage: in-memory demo */ }
+  return seed();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+
+/* ─── Simulated clock ─── */
+function now() { const c = S.clock; return c.simAt + (Date.now() - c.realAt) * c.speed; }
+function setClock(simAt, speed) { S.clock = { realAt: Date.now(), simAt, speed: speed ?? S.clock.speed }; }
+
+/* ─── Utilities ─── */
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = (n) => String(n).padStart(2, '0');
+const hm = (ms) => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+function dur(ms) { // "12 min", "1 h 17"
+  const m = Math.max(0, Math.ceil(ms / MIN));
+  if (m < 60) return m + ' min';
+  return Math.floor(m / 60) + ' h ' + pad(m % 60);
+}
+function clockFmt(ms) { // 09:42 or 1:02:10
+  const s = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  return h ? h + ':' + pad(m) + ':' + pad(x) : pad(m) + ':' + pad(x);
+}
+function log(text) { S.log.unshift(hm(now()) + '  ' + text); S.log = S.log.slice(0, 60); }
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function dateLabel(ms) { const d = new Date(ms); return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' · ' + hm(ms); }
+
+/* ─── Blocks (derived from SP tasks) ─── */
+const end = (t) => t.start + (t.est + t.ext) * MIN;
+const timed = () => S.tasks.slice().sort((a, b) => a.start - b.start);
+const open = () => timed().filter((t) => !t.done);
+function current(n) {
+  // In progress: the earliest one that started among those still within their time (if two overlap, you stay on the first).
+  const running = open().filter((t) => t.start <= n && end(t) > n);
+  if (running.length) return running[0];
+  // If none is still on time: the last one that started and you went over (up to 2 h; after that it is considered abandoned).
+  const over = open().filter((t) => t.start <= n && n - end(t) < 120 * MIN);
+  return over.length ? over[over.length - 1] : null;
+}
+function upcoming(n) { return open().filter((t) => t.start > n); }
+function nextList(n, c) { // upcoming, including those that already started overlapping the current one
+  return open().filter((t) => (!c || t.id !== c.id) && end(t) > n && (!c || t.start >= c.start));
+}
+function clashes() { // open tasks that start before the previous one ends
+  const out = new Set(); let prev = null;
+  for (const t of open()) { if (prev && t.start < end(prev) && end(prev) > now()) out.add(t.id); prev = t; }
+  return out;
+}
+
+/* ─── Reminders: fire_id = task + instant + kind ─── */
+function firesFor(t) {
+  if (t.remind == null || t.done) return [];
+  const atStart = S.snooze[t.id] ?? t.start;
+  const list = [];
+  if (t.remind > 0) list.push({ id: `${t.id}@${t.start - t.remind * MIN}:lead`, task: t, at: t.start - t.remind * MIN, kind: 'lead', title: `${t.title} in ${t.remind} min`, body: `At ${hm(t.start)} · ${t.est} min` });
+  list.push({ id: `${t.id}@${atStart}:at`, task: t, at: atStart, kind: 'at', title: `Now: ${t.title}`, body: `${hm(atStart)} · ${t.est} min${S.snooze[t.id] ? ' (snoozed)' : ''}` });
+  return list;
+}
+function allFires() { return S.tasks.flatMap(firesFor); }
+function fireStatus(t) { // state of a task’s main reminder, for “Today’s reminders”
+  const fs = firesFor(t); const main = fs[fs.length - 1];
+  if (!main) return null;
+  const st = S.fired[main.id];
+  return { fire: main, st: st ? st.status : 'pending' };
+}
+
+function processReminders(n) {
+  const due = allFires().filter((f) => f.at <= n && !S.fired[f.id]).sort((a, b) => a.at - b.at);
+  if (!due.length) return false;
+  const late = [], onTime = [];
+  for (const f of due) {
+    const lateBy = n - f.at;
+    if (lateBy > S.settings.maxLate * MIN) { S.fired[f.id] = { status: 'skip', at: f.at }; log(`missed (more than ${S.settings.maxLate} min): ${f.title}`); continue; }
+    if (S.focus && S.focus.phase === 'focus' && S.settings.policy === 'defer') {
+      S.fired[f.id] = { status: 'def', at: f.at }; S.deferred.push({ id: f.id, title: f.title, at: f.at }); log(`deferred by focus: ${f.title}`); continue;
+    }
+    (lateBy > 2 * MIN ? late : onTime).push(f);
+  }
+  for (const f of onTime) { S.fired[f.id] = { status: 'ok', at: f.at }; toast(f.title, f.body, f.id); log(`reminder: ${f.title}`); }
+  if (late.length === 1) {
+    const f = late[0]; S.fired[f.id] = { status: 'late', at: f.at };
+    toast(f.title + ' (late)', `It was due at ${hm(f.at)}, ${dur(n - f.at)} ago`, f.id); log(`late reminder: ${f.title}`);
+  } else if (late.length > 1) { // coalesce
+    for (const f of late) S.fired[f.id] = { status: 'late', at: f.at };
+    toast(`${late.length} reminders while the bar was closed`, late.map((f) => `${hm(f.at)} · ${f.title}`).join('\n'), 'coalesce');
+    log(`${late.length} late reminders grouped`);
+  }
+  return true;
+}
+
+/* ─── Flexible focus ─── */
+function suggestedBreak(elMs) {
+  if ((S.cycles + 1) % 4 === 0) return 15;
+  return Math.min(15, Math.max(5, Math.round((elMs / MIN) * 0.2 / 5) * 5));
+}
+function processFocus(n) {
+  const f = S.focus; if (!f) return false;
+  let changed = false;
+  if (f.phase === 'focus') {
+    const el = n - f.startedAt;
+    if (el >= f.minMin * MIN && !f.minDone) { f.minDone = true; changed = true; toast('Minimum focus reached', `${f.minMin} min. Keep going if you are in flow, or rest for ${suggestedBreak(el)} min.`, 'focus'); log('focus: minimum reached'); }
+    if (el >= 90 * MIN && n - (f.lastNudge || 0) >= 15 * MIN) { f.lastNudge = n; changed = true; toast('You have been focused for ' + dur(el), 'Consider a 15 min break.', 'focus'); log('focus: soft cap reminder'); }
+  } else if (f.phase === 'break') {
+    if (n >= f.startedAt + f.breakMin * MIN && !f.endDone) { f.endDone = true; changed = true; toast('Break over', 'Get back to focus whenever you want. The overrun is counted in the bar.', 'focus'); log('break: finished'); }
+  }
+  return changed;
+}
+function startFocus(taskId) {
+  S.focus = { phase: 'focus', startedAt: now(), taskId: taskId || null, minMin: S.settings.minFocus };
+  log('focus: start' + (taskId ? ' with “' + taskTitle(taskId) + '”' : ''));
+}
+function closeFocusLog() { const f = S.focus; if (f && f.phase === 'focus') S.focusLog.push({ start: f.startedAt, end: now(), taskId: f.taskId }); }
+function startBreak(min) {
+  const f = S.focus; closeFocusLog(); S.cycles += 1;
+  S.focus = { phase: 'break', startedAt: now(), breakMin: min, taskId: f && f.taskId };
+  log(`${min} min break`);
+  if (S.deferred.length) {
+    toast(`${S.deferred.length} reminders while you were in focus`, S.deferred.map((d) => `${hm(d.at)} · ${d.title}`).join('\n'), 'deferred');
+    log('deferred reminders shown'); S.deferred = [];
+  }
+}
+function endFocus() { closeFocusLog(); S.focus = null; log('focus: finished'); }
+function taskTitle(id) { const t = S.tasks.find((x) => x.id === id); return t ? t.title : ''; }
+
+/* ─── Extension with a clash rule ─── */
+let pending = null; // { taskId, delta, fits, nextId } — this window only
+function tryExtend(taskId, delta) {
+  const t = S.tasks.find((x) => x.id === taskId); if (!t) return;
+  const newEnd = end(t) + delta * MIN;
+  const next = open().find((x) => x.id !== t.id && x.start >= t.start);
+  if (!next || newEnd <= next.start) { t.ext += delta; pending = null; log(`+${delta} min to “${t.title}”`); return; }
+  const fits = Math.max(0, Math.floor((next.start - end(t)) / MIN / 5) * 5);
+  pending = { taskId, delta, fits, nextId: next.id };
+}
+function pushFollowing(t) {
+  let prevEnd = end(t), n = 0;
+  for (const x of open()) {
+    if (x.id === t.id || x.start < t.start) continue;
+    if (x.start < prevEnd) { x.start = prevEnd; n++; prevEnd = end(x); } else break;
+  }
+  return n;
+}
+function resolvePending(choice) {
+  if (!pending) return; const t = S.tasks.find((x) => x.id === pending.taskId); if (!t) { pending = null; return; }
+  if (choice === 'fits') { t.ext += pending.fits; log(`+${pending.fits} min (what fits) to “${t.title}”`); }
+  if (choice === 'push') { t.ext += pending.delta; const n = pushFollowing(t); log(`+${pending.delta} min to “${t.title}”, ${n} tasks pushed`); }
+  if (choice === 'force') { t.ext += pending.delta; log(`+${pending.delta} min to “${t.title}” with a clash`); }
+  pending = null;
+}
+
+/* ─── Toasts (Windows) — the same tag replaces ─── */
+function toast(title, body, tag) {
+  const box = document.getElementById('toasts');
+  const old = box.querySelector(`[data-tag="${CSS.escape(tag)}"]`); if (old) old.remove();
+  const el = document.createElement('div'); el.className = 'toast'; el.dataset.tag = tag;
+  el.innerHTML = `<div class="app"><b>ΛXI</b> axi-bar <span class="x">${hm(now())}</span></div><h4>${esc(title)}</h4><p>${esc(body)}</p>`;
+  el.addEventListener('click', () => el.remove());
+  box.prepend(el);
+  while (box.children.length > 4) box.lastChild.remove();
+  setTimeout(() => el.remove(), 7000);
+}
+
+/* ─── Render with live text (the structure only changes when the state changes) ─── */
+let L = {};
+const live = (k, text) => { L[k] = text; return `<span data-live="${k}"></span>`; };
+const liveW = (k, frac) => { L[k + '#w'] = Math.max(0, Math.min(1, frac)); return `data-livew="${k}"`; };
+const lastHtml = {};
+function paint(el, html, key) {
+  if (lastHtml[key] !== html) { el.innerHTML = html; lastHtml[key] = html; }
+  el.querySelectorAll('[data-live]').forEach((x) => { const v = L[x.dataset.live]; if (x.textContent !== v) x.textContent = v ?? ''; });
+  el.querySelectorAll('[data-livew]').forEach((x) => { x.style.width = (L[x.dataset.livew + '#w'] * 100).toFixed(1) + '%'; });
+}
+const ICON = {
+  focus: '<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/></svg>',
+  cup: '<svg class="i" viewBox="0 0 16 16"><path d="M3 6h8v4a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/><path d="M11 7h1a2 2 0 0 1 0 4h-1"/></svg>',
+  clock: '<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>',
+  next: '<svg class="i" viewBox="0 0 16 16"><path d="M3 8h9M9 5l3 3-3 3"/></svg>',
+  bell: '<svg class="i" viewBox="0 0 16 16"><path d="M4 11V7a4 4 0 0 1 8 0v4l1 1H3z"/><path d="M7 14h2"/></svg>',
+  check: '<svg class="i" viewBox="0 0 16 16" style="width:10px;height:10px"><path d="M3 8l3 3 7-7"/></svg>',
+  loop: '<svg class="i" viewBox="0 0 16 16"><path d="M3 8a5 5 0 0 1 9-3M13 8a5 5 0 0 1-9 3"/><path d="M12 2v3H9M4 14v-3h3"/></svg>',
+};
+
+/* “Now” chip: break > focus > task in progress > next */
+function chipModel(n) {
+  const f = S.focus;
+  if (f && f.phase === 'break') {
+    const rem = f.startedAt + f.breakMin * MIN - n;
+    return rem >= 0
+      ? { icon: ICON.cup, state: 'active', label: 'Break', time: clockFmt(rem), meter: rem / (f.breakMin * MIN) }
+      : { icon: ICON.cup, state: 'warning', label: 'Break', time: '+' + clockFmt(-rem) };
+  }
+  if (f && f.phase === 'focus') {
+    const el = n - f.startedAt, min = f.minMin * MIN, label = f.taskId ? taskTitle(f.taskId) : 'Focus';
+    return el < min
+      ? { icon: ICON.focus, state: 'active', label, time: clockFmt(min - el), meter: (min - el) / min }
+      : { icon: ICON.focus, state: 'on', label, time: '+' + clockFmt(el - min) };
+  }
+  const c = current(n);
+  if (c) {
+    const rem = end(c) - n, total = end(c) - c.start;
+    if (rem < 0) return { icon: ICON.clock, state: 'critical', label: c.title, time: '+' + dur(-rem) };
+    return { icon: ICON.clock, state: rem <= 5 * MIN ? 'warning' : 'normal', label: c.title, time: rem <= 10 * MIN ? clockFmt(rem) : dur(rem), meter: rem / total };
+  }
+  const nx = upcoming(n)[0];
+  if (nx) return { icon: ICON.next, state: 'muted', label: nx.title, time: 'in ' + dur(nx.start - n) };
+  return { icon: ICON.clock, state: 'muted', label: 'No timed tasks', time: '' };
+}
+function renderChip(n) {
+  const m = chipModel(n); const chip = document.getElementById('nowChip');
+  chip.className = 'chip ' + (m.state === 'on' ? 'is-on' : 'st-' + m.state);
+  const html = `${m.icon}<span class="t">${esc(m.label)}</span>${m.time ? '<span>·</span>' + live('chipT', m.time) : ''}`
+    + (m.meter != null ? `<span class="meter"><span ${liveW('chipM', m.meter)}></span></span>` : '')
+    + (S.deferred.length ? `<span class="badge">${S.deferred.length}</span>` : '');
+  paint(chip, html, 'chip');
+  chip.setAttribute('aria-expanded', String(popOpen));
+}
+
+/* “Now” popover */
+function renderPopover(n) {
+  const pop = document.getElementById('popover'); pop.classList.toggle('open', popOpen); if (!popOpen) return;
+  const f = S.focus, c = current(n), cl = clashes();
+  let h = '';
+  // Focus
+  if (f) {
+    if (f.phase === 'focus') {
+      const el = n - f.startedAt, min = f.minMin * MIN, inMin = el < min, sug = suggestedBreak(el);
+      h += `<div class="sec-h">${ICON.focus} Focus <span class="r">${live('fSince', 'since ' + hm(f.startedAt) + ' · ' + dur(el))}</span></div>
+      <div class="card"><div class="title">${esc(f.taskId ? taskTitle(f.taskId) : 'Free focus')}</div>
+        <div class="big ${inMin ? 'st-active' : ''}">${live('fBig', inMin ? clockFmt(min - el) : '+' + clockFmt(el - min))}</div>
+        <div class="sub">${inMin ? `Minimum of ${f.minMin} min. Once reached, you carry on uninterrupted.` : `Minimum reached. Suggested break: ${live('fSug', sug + ' min')} (20 % of the focus${(S.cycles + 1) % 4 === 0 ? ', long every 4th' : ''}).`}</div>
+        ${inMin ? `<div class="pbar st-active"><span ${liveW('fBar', el / min)}></span></div>` : ''}
+        <div class="row">
+          ${inMin ? '' : `<button class="btn primary" data-act="break" data-v="${sug}">Rest ${sug} min</button>
+            <button class="btn sm" data-act="break" data-v="5">5</button><button class="btn sm" data-act="break" data-v="10">10</button><button class="btn sm" data-act="break" data-v="15">15</button>`}
+          ${confirmEnd ? '<button class="btn warn" data-act="endFocusYes">Sure? End it</button><button class="btn" data-act="endFocusNo">Keep going</button>'
+            : `<button class="btn" data-act="${inMin ? 'endFocusAsk' : 'endFocusYes'}">End focus</button>`}
+        </div></div>`;
+    } else {
+      const rem = f.startedAt + f.breakMin * MIN - n;
+      h += `<div class="sec-h">${ICON.cup} Break <span class="r">${f.breakMin} min since ${hm(f.startedAt)}</span></div>
+      <div class="card"><div class="big ${rem < 0 ? 'st-warning' : 'st-active'}">${live('bBig', rem >= 0 ? clockFmt(rem) : '+' + clockFmt(-rem))}</div>
+        <div class="sub">${rem >= 0 ? 'Get up, drink water, stretch.' : 'The break is over: this is the overrun.'}</div>
+        ${rem >= 0 ? `<div class="pbar st-active"><span ${liveW('bBar', rem / (f.breakMin * MIN))}></span></div>` : ''}
+        <div class="row"><button class="btn primary" data-act="refocus">Back to focus</button><button class="btn" data-act="endFocusYes">End</button></div></div>`;
+    }
+  }
+  // Task in progress
+  h += `<div class="sec-h">${ICON.clock} Now according to the schedule</div>`;
+  if (c) {
+    const rem = end(c) - n, total = end(c) - c.start, over = rem < 0;
+    const st = over ? 'st-critical' : rem <= 5 * MIN ? 'st-warning' : '';
+    h += `<div class="card"><div class="title">${c.routine ? ICON.loop : ''}${esc(c.title)}</div>
+      <div class="big ${st}">${live('cBig', over ? '+' + dur(-rem) : rem <= 10 * MIN ? clockFmt(rem) : dur(rem))}</div>
+      <div class="sub">${hm(c.start)}–${hm(end(c))}${c.ext ? ` · extended +${c.ext} min` : ''}${over ? ' · you are over time' : ''}</div>
+      <div class="pbar ${st || 'st-active'}"><span ${liveW('cBar', over ? 1 : 1 - rem / total)}></span></div>
+      <div class="row">
+        <button class="btn" data-act="extend" data-v="5" data-id="${c.id}">+5</button><button class="btn" data-act="extend" data-v="10" data-id="${c.id}">+10</button><button class="btn" data-act="extend" data-v="15" data-id="${c.id}">+15</button>
+        <button class="btn" data-act="done" data-id="${c.id}">${ICON.check} Done</button>
+        ${f ? '' : `<button class="btn primary" data-act="focus" data-id="${c.id}">${ICON.focus} Start focus</button>`}
+      </div>`;
+    if (pending && pending.taskId === c.id) {
+      const nx = S.tasks.find((x) => x.id === pending.nextId);
+      h += `<div class="conflict">+${pending.delta} min clashes with “${esc(nx.title)}” (${hm(nx.start)}).
+        <div class="row">
+          ${pending.fits >= 5 ? `<button class="btn sm" data-act="resolve" data-v="fits">+${pending.fits} (fits)</button>` : ''}
+          <button class="btn sm" data-act="resolve" data-v="push">Push the following ones</button>
+          <button class="btn sm" data-act="resolve" data-v="force">Extend anyway</button>
+          <button class="btn sm" data-act="resolve" data-v="cancel">Cancel</button>
+        </div></div>`;
+    }
+    h += '</div>';
+  } else {
+    h += `<div class="empty">There is no task in progress in the schedule.</div>
+      ${f ? '' : '<div class="row" style="margin:-4px 0 10px 8px"><button class="btn primary" data-act="focus">' + ICON.focus + ' Start free focus</button></div>'}`;
+  }
+  // Upcoming
+  const next = nextList(n, c).slice(0, 5);
+  h += `<div class="sec-h">${ICON.next} Upcoming</div><div class="list">`;
+  h += next.length ? next.map((t, i) => `<div class="li ${cl.has(t.id) ? 'clash' : ''}"><span class="hh">${hm(t.start)}</span>
+      <span class="tt">${t.routine ? ICON.loop : ''}${esc(t.title)}${t.remind != null ? ICON.bell : ''}${cl.has(t.id) ? '<span class="tag late">clash</span>' : ''}</span>
+      <span class="dim">${live('nx' + i, t.start > n ? 'in ' + dur(t.start - n) : 'already started')}</span></div>`).join('') : '<div class="empty">Nothing else today.</div>';
+  h += '</div>';
+  // Reminders
+  const rem = timed().filter((t) => t.remind != null);
+  const label = { pending: ['pending', ''], ok: ['sent', 'ok'], late: ['late', 'late'], skip: ['missed', 'skip'], def: ['deferred', 'def'] };
+  h += `<div class="sec-h">${ICON.bell} Today’s reminders <span class="r">${S.settings.policy === 'defer' ? 'wait during focus' : 'fire during focus'}</span></div><div class="list">`;
+  h += rem.map((t) => {
+    const fs = fireStatus(t); const st = t.done ? ['done', 'ok'] : fs ? label[fs.st] : ['—', ''];
+    const atMs = fs ? fs.fire.at : t.start; const canSnooze = !t.done && fs && (fs.st === 'pending' ? atMs - n < 30 * MIN : true);
+    return `<div class="li ${t.done ? 'done' : ''}"><span class="hh">${hm(atMs)}</span><span class="tt">${esc(t.title)}
+      ${S.snooze[t.id] ? '<span class="tag snz">snoozed</span>' : ''}<span class="tag ${st[1]}">${st[0]}</span></span>
+      ${canSnooze ? `<button class="btn sm" data-act="snooze" data-id="${t.id}">+10</button>` : '<span></span>'}</div>`;
+  }).join('');
+  h += '</div>';
+  if (S.deferred.length) {
+    h += `<div class="sec-h">Deferred during focus <span class="r"><button class="btn sm" data-act="clearDeferred">Seen</button></span></div><div class="list">`
+      + S.deferred.map((d) => `<div class="li"><span class="hh">${hm(d.at)}</span><span class="tt">${esc(d.title)}</span><span></span></div>`).join('') + '</div>';
+  }
+  paint(pop, h, 'pop');
+  const chip = document.getElementById('nowChip').getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - 400, chip.left + chip.width / 2 - 196)) + 'px';
+}
+
+/* “Today” sidebar */
+function renderSidebar(n) {
+  if (!document.body.classList.contains('side-open')) return;
+  const sb = document.getElementById('sidebar'), cl = clashes(), c = current(n);
+  const focusMs = S.focusLog.reduce((a, x) => a + (x.end - x.start), 0) + (S.focus && S.focus.phase === 'focus' ? n - S.focus.startedAt : 0);
+  const all = timed(); const doneN = all.filter((t) => t.done).length;
+  const sent = Object.values(S.fired).filter((x) => x.status !== 'skip').length;
+  let h = `<div class="side-h">Control center <span class="k">Alt+Shift+C</span></div>
+    <div class="sec-h">${ICON.clock} Today</div>
+    <div class="stats"><div class="stat"><b>${live('sFocus', dur(focusMs))}</b><span>of focus · ${S.focusLog.length} blocks</span></div>
+      <div class="stat"><b>${doneN}/${all.length}</b><span>tasks done</span></div>
+      <div class="stat"><b>${sent}</b><span>reminders sent</span></div></div><div class="list">`;
+  let nowShown = false;
+  for (const t of all) {
+    if (!nowShown && t.start > n) { h += `<div class="nowline">${live('sNow', hm(n))}</div>`; nowShown = true; }
+    const cls = [t.done ? 'done' : '', c && c.id === t.id ? 'cur' : '', cl.has(t.id) ? 'clash' : '', !t.done && end(t) < n ? 'overdue' : ''].join(' ');
+    h += `<div class="li ${cls}"><span class="hh">${hm(t.start)}</span>
+      <span class="tt">${t.routine ? ICON.loop : ''}${esc(t.title)} <span class="dim">${t.est + t.ext} min</span></span>
+      <button class="cb ${t.done ? 'on' : ''}" data-act="toggleDone" data-id="${t.id}" aria-label="Done: ${esc(t.title)}" aria-pressed="${t.done}">${t.done ? ICON.check : ''}</button></div>`;
+  }
+  if (!nowShown) h += `<div class="nowline">${live('sNow', hm(n))}</div>`;
+  h += `</div><div class="sec-h">${ICON.loop} Today’s routines</div><div class="list">`;
+  h += all.filter((t) => t.routine).map((t) => `<div class="li ${t.done ? 'done' : ''}"><span class="hh">${hm(t.start)}</span><span class="tt">${esc(t.title)}</span>
+      <button class="cb ${t.done ? 'on' : ''}" data-act="toggleDone" data-id="${t.id}" aria-label="Done: ${esc(t.title)}" aria-pressed="${t.done}">${t.done ? ICON.check : ''}</button></div>`).join('');
+  h += `</div><div class="sec-h">Habits <span class="r">SP counters</span></div>`;
+  h += S.habits.map((x) => `<div class="habit"><span>${esc(x.title)}</span><span class="n">${x.count}</span>
+      <button class="btn sm" data-act="habit" data-id="${x.id}" data-v="-1" aria-label="Subtract">−</button>
+      <button class="btn sm" data-act="habit" data-id="${x.id}" data-v="1" aria-label="Add">+1</button></div>`).join('');
+  paint(sb, h, 'side');
+}
+
+/* Simulation panel */
+function renderSim(n) {
+  document.getElementById('simClock').textContent = dateLabel(n) + ':' + pad(new Date(n).getSeconds());
+  document.querySelectorAll('#speeds [data-v]').forEach((b) => b.classList.toggle('sel', Number(b.dataset.v) === S.clock.speed));
+  document.querySelectorAll('[data-act="policy"]').forEach((b) => b.classList.toggle('sel', b.dataset.v === S.settings.policy));
+  const logHtml = S.log.map((l) => `<div>${esc(l)}</div>`).join('');
+  const lg = document.getElementById('log'); if (lastHtml.log !== logHtml) { lg.innerHTML = logHtml; lastHtml.log = logHtml; }
+}
+function renderStatic() {
+  const ck = document.getElementById('checks');
+  ck.innerHTML = CHECKS.map(([k, t]) => `<label><input type="checkbox" data-check="${k}" ${S.checks[k] ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('');
+  document.getElementById('notes').value = S.notes || '';
+  document.getElementById('minFocus').value = S.settings.minFocus;
+  document.getElementById('maxLate').value = S.settings.maxLate;
+}
+
+/* ─── Loop ─── */
+let popOpen = false, confirmEnd = false;
+function frame() {
+  const n = now(); L = {};
+  const changed = processReminders(n) | processFocus(n);
+  if (changed) save();
+  document.getElementById('barClock').textContent = dateLabel(n);
+  renderChip(n); renderPopover(n); renderSidebar(n); renderSim(n);
+}
+function commit() { save(); frame(); }
+
+/* ─── Actions ─── */
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b) { if (popOpen && !e.target.closest('#popover') && !e.target.closest('#sim')) { popOpen = false; pending = null; frame(); } return; }
+  const v = b.dataset.v, id = b.dataset.id, n = now();
+  const task = id && S.tasks.find((t) => t.id === id);
+  switch (b.dataset.act) {
+    case 'togglePopover':
+      if (document.body.classList.contains('side-open')) { flash(); return; } // with the sidebar open, the chip goes to its section
+      popOpen = !popOpen; pending = null; confirmEnd = false; break;
+    case 'toggleSidebar': toggleSidebar(); break;
+    case 'extend': confirmEnd = false; tryExtend(id, Number(v)); break;
+    case 'resolve': if (v === 'cancel') pending = null; else resolvePending(v); break;
+    case 'done': task.done = true; log(`done: “${task.title}”`); pending = null; break;
+    case 'toggleDone': task.done = !task.done; log(`${task.done ? 'done' : 'reopened'}: “${task.title}”`); break;
+    case 'focus': startFocus(id); confirmEnd = false; break;
+    case 'break': startBreak(Number(v)); confirmEnd = false; break;
+    case 'refocus': endFocus(); startFocus(S.focusLog.length ? S.focusLog[S.focusLog.length - 1].taskId : null); break;
+    case 'endFocusAsk': confirmEnd = true; break;
+    case 'endFocusNo': confirmEnd = false; break;
+    case 'endFocusYes': endFocus(); confirmEnd = false; break;
+    case 'snooze': { const base = Math.max(n, S.snooze[id] ?? task.start); S.snooze[id] = Math.ceil((base + 10 * MIN) / MIN) * MIN; log(`snoozed to ${hm(S.snooze[id])}: “${task.title}”`); break; }
+    case 'clearDeferred': S.deferred = []; break;
+    case 'habit': { const h = S.habits.find((x) => x.id === id); h.count = Math.max(0, h.count + Number(v)); break; }
+    case 'speed': setClock(n, Number(v)); break;
+    case 'jump': setClock(n + Number(v) * MIN); log(Number(v) >= 30 ? `bar closed ${v} min` : `clock +${v} min`); break;
+    case 'goTime': { const val = document.getElementById('goTime').value; if (!val) return; const [h, m] = val.split(':').map(Number); setClock(at(n, h, m)); log('clock set to ' + val); break; }
+    case 'policy': S.settings.policy = v; break;
+    case 'addTask': addTask(); break;
+    case 'addIn': S.tasks.push({ id: 'sp:t' + Date.now(), title: 'Reminder test', start: Math.ceil((n + Number(v) * MIN) / MIN) * MIN, est: 10, ext: 0, remind: 2, routine: false, done: false }); log('test task added'); break;
+    case 'toggleSim': { const s = document.getElementById('sim'); s.classList.toggle('collapsed'); b.textContent = s.classList.contains('collapsed') ? 'Show' : 'Hide'; return; }
+    case 'reset': try { localStorage.removeItem(KEY); } catch (e2) { /* nothing */ } S = seed(); popOpen = false; pending = null; renderStatic(); log('demo reset'); break;
+    default: return;
+  }
+  commit();
+});
+function addTask() {
+  const title = document.getElementById('nTitle').value.trim(), time = document.getElementById('nTime').value;
+  if (!title || !time) { toast('Missing title or time', 'Fill in both fields.', 'form'); return; }
+  const [h, m] = time.split(':').map(Number); const r = document.getElementById('nRemind').value;
+  S.tasks.push({ id: 'sp:t' + Date.now(), title, start: at(now(), h, m), est: Math.max(5, Number(document.getElementById('nEst').value) || 15), ext: 0, remind: r === '' ? null : Number(r), routine: document.getElementById('nRoutine').checked, done: false });
+  log(`added: “${title}” at ${time}`); document.getElementById('nTitle').value = '';
+}
+function toggleSidebar() {
+  const on = document.body.classList.toggle('side-open');
+  document.getElementById('sideBtn').classList.toggle('is-on', on);
+  document.getElementById('sideBtn').setAttribute('aria-pressed', String(on));
+  if (on) popOpen = false; // popover and sidebar are never open at the same time
+  lastHtml.side = null;
+}
+function flash() { const s = document.getElementById('sidebar'); s.scrollTo({ top: 0, behavior: 'smooth' }); s.animate([{ boxShadow: '0 0 0 2px var(--axi-accent)' }, { boxShadow: 'var(--axi-shadow)' }], 600); }
+document.addEventListener('change', (e) => {
+  const k = e.target.dataset && e.target.dataset.check;
+  if (k) { S.checks[k] = e.target.checked; save(); }
+  if (e.target.id === 'minFocus') { S.settings.minFocus = Math.max(5, Number(e.target.value) || 25); save(); }
+  if (e.target.id === 'maxLate') { S.settings.maxLate = Math.max(5, Number(e.target.value) || 60); save(); }
+});
+document.getElementById('notes').addEventListener('input', (e) => { S.notes = e.target.value; save(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && popOpen) { popOpen = false; pending = null; frame(); document.getElementById('nowChip').focus(); }
+  if (e.altKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) { e.preventDefault(); document.getElementById('nowChip').click(); }
+  if (e.altKey && e.shiftKey && (e.key === 'C' || e.key === 'c')) { e.preventDefault(); toggleSidebar(); frame(); }
+});
+// Another tab changed the state: like ctx.state with the `storage` event.
+window.addEventListener('storage', (e) => {
+  if (e.key !== KEY || !e.newValue) return;
+  try { S = JSON.parse(e.newValue); for (const k in lastHtml) lastHtml[k] = null; renderStatic(); frame(); } catch (err) { /* ignore */ }
+});
+
+S = load();
+renderStatic();
+document.getElementById('goTime').value = hm(now());
+frame();
+setInterval(frame, 250);
+</script>
+</body>
+</html>

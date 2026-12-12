@@ -1,0 +1,21 @@
+/* Local, bundled icon font (D2: no remote URL). Vite resolves and hashes the woff2. */
+@font-face {
+  font-family: 'AxiIcons';
+  src: url('./axi-icons.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+.axi-icon {
+  display: inline-block;
+  font-family: 'AxiIcons', var(--axi-font);
+  font-size: var(--axi-icon-size);
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  color: inherit;
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}

@@ -1,0 +1,65 @@
+{
+  "id": "sp-tasks",
+  "name": "Tasks",
+  "version": "0.4.0",
+  "apiVersion": 1,
+  "kind": "ui",
+  "description": "Current task, elapsed time and countdown to the next one, from Super Productivity",
+  "slot": "center",
+  "priority": 55,
+  "entry": "index.js",
+  "panel": "panel.js",
+  "permissions": {
+    "http": ["http://127.0.0.1:3876"],
+    "httpNative": ["http://127.0.0.1:3876"],
+    "secrets": ["sp-api-token"],
+    "secretFiles": {
+      "sp-api-token": [
+        "%LOCALAPPDATA%\\Packages\\53707johannesjo.SuperProductivity_ch45amy23cdv6\\LocalCache\\Roaming\\superProductivity\\local-rest-api-token",
+        "%APPDATA%\\superProductivity\\local-rest-api-token"
+      ]
+    }
+  },
+  "settings": {
+    "type": "object",
+    "properties": {
+      "chipShows": {
+        "type": "string",
+        "enum": ["both", "elapsed", "next"],
+        "default": "both",
+        "title": "The chip shows",
+        "description": "both: elapsed time and countdown to the next task; elapsed; or next only."
+      },
+      "secondsFrom": {
+        "type": "integer",
+        "default": 5,
+        "minimum": 0,
+        "maximum": 60,
+        "title": "Show seconds in the last (min)",
+        "description": "Countdowns show m:ss in their last minutes. 0 = never."
+      },
+      "defaultDurationMin": {
+        "type": "integer",
+        "default": 30,
+        "minimum": 5,
+        "maximum": 240,
+        "title": "Duration of a task without estimate (min)"
+      },
+      "refreshSeconds": {
+        "type": "integer",
+        "default": 30,
+        "minimum": 15,
+        "maximum": 300,
+        "title": "Read Super Productivity every (s)",
+        "description": "Each read starts a short PowerShell process. The clock itself runs in the bar."
+      },
+      "token": {
+        "type": "string",
+        "default": "",
+        "title": "Access token (only if it is not found)",
+        "description": "Normally read from Super Productivity's own token file. Save it here only if that fails.",
+        "x-axi-secret": "sp-api-token"
+      }
+    }
+  }
+}

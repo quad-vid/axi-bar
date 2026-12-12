@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "data": {
+    "currentTask": null,
+    "currentTaskId": null,
+    "taskCount": 8,
+    "todayStr": "2026-11-21",
+    "trackingOnOtherDevice": null
+  }
+}

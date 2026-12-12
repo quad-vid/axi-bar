@@ -1,0 +1,15 @@
+{
+  "cache_ttl": "30m0s",
+  "dropped_usage_count": 0,
+  "generated_at": "2026-11-17T22:22:33.396805189Z",
+  "has_snapshot": true,
+  "health_enabled": true,
+  "health_snapshot_at": "2026-11-17T22:22:33.397207851Z",
+  "include_disabled": false,
+  "max_concurrency": 8,
+  "plugin_id": "cpa-quota-api-extension",
+  "refreshing": false,
+  "request_timeout": "30s",
+  "version": "0.3.0",
+  "webhook_configured": false
+}

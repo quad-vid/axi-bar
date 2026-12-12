@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1">
+<title>axi-bar · 02 Quota module</title>
+<style>
+/* ═══ Tokens --axi-* (1:1 with Aurora styles.css; Catppuccin Mocha palette + #8dbcff, to be changed later) ═══ */
+:root {
+  --axi-bg: rgba(17 17 27 / 0.86);
+  --axi-hover: rgba(255 255 255 / 0.07);
+  --axi-pressed: rgba(255 255 255 / 0.12);
+  --axi-tint: rgba(255 255 255 / 0.04);
+  --axi-border: rgba(255 255 255 / 0.08);
+  --axi-text: #cdd6f4;
+  --axi-text-dim: #8f94ad; /* Aurora #7f849c, lightened for AA over the island */
+  --axi-on-accent: #11111b;
+  --axi-accent: #8dbcff;
+  --axi-accent-2: #b4befe;
+  --axi-teal: #94e2d5; --axi-green: #a6e3a1; --axi-yellow: #f9e2af; --axi-peach: #fab387;
+  --axi-red: #f38ba8; --axi-mauve: #cba6f7; --axi-pink: #f5c2e7; --axi-sky: #89dceb;
+  --axi-state-active: var(--axi-accent);
+  --axi-state-warning: var(--axi-yellow);
+  --axi-state-critical: var(--axi-red);
+  --axi-state-muted: var(--axi-text-dim);
+  --axi-radius: 10px;
+  --axi-chip-radius: 7px;
+  --axi-bar-height: 32px;
+  --axi-font-size: 12px;
+  --axi-icon-size: 13px;
+  --axi-shadow: 0 6px 18px rgba(0 0 0 / 0.35), inset 0 1px 0 rgba(255 255 255 / 0.04);
+  --axi-focused: linear-gradient(135deg, var(--axi-accent), var(--axi-accent-2));
+  --axi-glow: 0 0 10px rgba(141 188 255 / 0.35);
+  --axi-ease: 160ms ease;
+  --axi-sidebar-w: 400px; /* core.sidebar.width · 320–560 · strip reserved by the AppBar */
+  --axi-win-bg: #1b1d2a; --axi-win-bar: #222538; --axi-win-border: #2b2f44; --axi-win-text: #8a8fb0; --axi-win-text-hi: #aab0cf;
+  --axi-strip: rgba(255 255 255 / 0.025);
+  --axi-font: 'Segoe UI Variable Text', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+  --axi-mono: 'Cascadia Mono', Consolas, ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  width: 1920px; height: 1080px; position: relative; overflow: hidden;
+  font-family: var(--axi-font); font-size: var(--axi-font-size); font-weight: 500;
+  color: var(--axi-text); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(1200px 700px at 78% 18%, #2a3150 0%, transparent 60%),
+    radial-gradient(900px 600px at 12% 90%, #23283d 0%, transparent 60%),
+    linear-gradient(160deg, #161824, #0d0e15);
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--axi-accent); outline-offset: 2px; border-radius: var(--axi-chip-radius); }
+svg.i { width: var(--axi-icon-size); height: var(--axi-icon-size); flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.dim { color: var(--axi-text-dim); }
+.mono { font-family: var(--axi-mono); }
+
+/* ═══ Simulated GlazeWM desktop ═══ */
+.desktop { position: absolute; inset: 44px 8px 8px 8px; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; transition: right var(--axi-ease); }
+/* Sidebar open: the work area shrinks and GlazeWM re-tiles the windows (8 px gap up to the strip) */
+body[data-view="side"] .desktop { right: calc(var(--axi-sidebar-w) + 8px); }
+.desktop .win { display: flex; flex-direction: column; background: var(--axi-win-bg); border: 1px solid var(--axi-win-border); border-radius: var(--axi-chip-radius); color: var(--axi-win-text); font-family: var(--axi-mono); font-size: 12px; overflow: hidden; min-width: 0; }
+.desktop .win.main { grid-row: 1 / 3; border-color: var(--axi-accent); }
+.win .wtitle { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px; background: var(--axi-win-bar); border-bottom: 1px solid var(--axi-win-border); font-family: var(--axi-font); font-size: 11px; color: var(--axi-win-text-hi); white-space: nowrap; }
+.win .wtitle .wdots { margin-left: auto; display: flex; gap: 5px; }
+.win .wtitle .wdots i { width: 8px; height: 8px; border-radius: 50%; background: var(--axi-win-border); }
+.win.main .wtitle { color: var(--axi-text); }
+.win .wbody { padding: 12px 16px; line-height: 1.7; }
+.desktop .win b { color: var(--axi-win-text-hi); font-weight: 500; }
+
+/* ═══ Piece 1: island ═══ */
+.island {
+  position: relative; background: var(--axi-bg); border: 1px solid var(--axi-border);
+  border-radius: var(--axi-radius); box-shadow: var(--axi-shadow);
+}
+.island::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(141 188 255 / 0.55) 30%, rgba(180 190 254 / 0.55) 70%, transparent);
+}
+
+/* ═══ Piece 2: chip ═══ */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px;
+  border-radius: var(--axi-chip-radius); white-space: nowrap; position: relative;
+  transition: background 120ms ease, color 120ms ease, transform 120ms ease;
+}
+button.chip:hover, .chip.clickable:hover { background: var(--axi-hover); }
+button.chip:active { background: var(--axi-pressed); transform: translateY(0.5px); }
+.chip .value { min-width: 3ch; text-align: right; color: var(--axi-text); }
+.chip.tall { height: 28px; }
+.chip.tint { background: var(--axi-tint); }
+.chip.tint:hover { background: var(--axi-hover); }
+
+/* ═══ Piece 3: focused workspace (= any selection / ON) ═══ */
+.is-on {
+  color: var(--axi-on-accent) !important; background: var(--axi-focused) !important; box-shadow: var(--axi-glow); font-weight: 600;
+}
+
+/* ═══ Piece 4: 2 px meter ═══ */
+.meter { position: absolute; left: 8px; right: 8px; bottom: 1px; height: 2px; border-radius: 2px; background: rgba(255 255 255 / 0.08); overflow: hidden; }
+.meter > span { display: block; height: 100%; border-radius: 2px; background: currentColor; transition: width 600ms ease; }
+
+/* ═══ Piece 5: separator ═══ */
+.sep { width: 1px; height: 14px; margin: 0 3px; background: var(--axi-border); flex: none; }
+
+/* ═══ Bar (Aurora as-is) ═══ */
+.bar { position: absolute; top: 4px; left: 0; right: 0; height: var(--axi-bar-height); padding: 0 6px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; z-index: 20; }
+.bar .island { display: flex; align-items: center; height: 100%; padding: 0 5px; gap: 3px; }
+.bar .left { justify-self: start; } .bar .center { justify-self: center; } .bar .right { justify-self: end; }
+
+.logo { width: auto; padding: 0 8px; color: var(--axi-accent); font-weight: 800; font-size: 13px; letter-spacing: 0.04em; }
+.logo .lam { display: inline-block; background: var(--axi-focused); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 15px; transform: translateY(0.5px); }
+.logo:hover { color: var(--axi-accent-2); }
+
+.workspaces { display: flex; align-items: center; gap: 3px; padding: 0 2px; }
+.workspace { height: 22px; min-width: 22px; padding: 0 7px; border-radius: var(--axi-chip-radius); color: var(--axi-text-dim); font-weight: 600; background: var(--axi-tint); transition: background var(--axi-ease), color var(--axi-ease), min-width var(--axi-ease), box-shadow var(--axi-ease); }
+.workspace:hover { background: var(--axi-hover); color: var(--axi-text); }
+.workspace.displayed { color: var(--axi-text); background: rgba(255 255 255 / 0.1); }
+.workspace.focused { min-width: 30px; color: var(--axi-on-accent); background: var(--axi-focused); box-shadow: var(--axi-glow); }
+
+.window-title { color: var(--axi-text-dim); max-width: 220px; }
+.window-title svg { color: var(--axi-accent); }
+.window-title .process { color: var(--axi-text); font-weight: 600; }
+
+.clock { gap: 8px; padding: 0 10px; }
+.clock .date { color: var(--axi-text-dim); }
+.clock .time { font-weight: 600; letter-spacing: 0.01em; }
+.clock .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--axi-accent); opacity: 0.8; }
+
+.media { color: var(--axi-pink); }
+.media .track { color: var(--axi-text); }
+.media .ctrl { display: none; color: var(--axi-text-dim); width: 16px; justify-content: center; }
+.media:hover .ctrl, .media:focus-within .ctrl { display: inline-flex; }
+.media .ctrl:hover { color: var(--axi-text); }
+.media.playing .status { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.45; } }
+
+.m-tasks { color: var(--axi-state-warning); }
+.m-launch { color: var(--axi-accent); }
+.m-cpu { color: var(--axi-peach); }
+.m-ram { color: var(--axi-mauve); }
+.m-vol { color: var(--axi-sky); }
+.m-net { color: var(--axi-teal); }
+.m-bat { color: var(--axi-green); }
+.m-tray { color: var(--axi-text-dim); gap: 8px; }
+.m-tray svg:hover { color: var(--axi-text); }
+.m-net .ssid { color: var(--axi-text); }
+.chip.open { background: var(--axi-pressed); }
+.sb-toggle { width: 26px; padding: 0; justify-content: center; color: var(--axi-text-dim); }
+.sb-toggle:hover { color: var(--axi-text); }
+
+.badge { position: absolute; top: -3px; right: -2px; min-width: 14px; height: 14px; padding: 0 4px; border-radius: 7px; background: var(--axi-red); color: var(--axi-on-accent); font-size: 9.5px; font-weight: 700; line-height: 14px; text-align: center; }
+.chip.failed { opacity: 0.5; color: var(--axi-text-dim); }
+.chip.failed .alert { color: var(--axi-red); width: 10px; height: 10px; }
+.tip { position: absolute; top: 30px; right: 0; padding: 6px 10px; border-radius: var(--axi-chip-radius); background: #11111b; border: 1px solid var(--axi-border); box-shadow: var(--axi-shadow); color: var(--axi-text); font-size: 11px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--axi-ease); }
+.chip.failed:hover, .chip.failed:focus-visible { opacity: 1; }
+.chip.failed:hover .tip, .chip.failed:focus-visible .tip { opacity: 1; }
+
+/* ═══ Views ═══ */
+.view { display: none; }
+body[data-view="pop"] .v-pop, body[data-view="side"] .v-side, body[data-view="layout"] .v-settings, body[data-view="mods"] .v-settings { display: block; }
+body[data-view="layout"] .page-mods, body[data-view="mods"] .page-layout { display: none; }
+
+/* ═══ Inner card (radius 7, .04 tint) ═══ */
+.card { background: var(--axi-tint); border-radius: var(--axi-chip-radius); padding: 12px; }
+.card + .card { margin-top: 8px; }
+.card-h { display: flex; align-items: center; gap: 8px; color: var(--axi-text-dim); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+.card-h svg { width: 14px; height: 14px; }
+.big { font-size: 28px; font-weight: 600; line-height: 1; color: var(--axi-text); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
+.row + .row { margin-top: 4px; }
+.btn-wide { width: 100%; justify-content: center; margin-top: 10px; color: var(--axi-text); }
+.segs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin: 12px 0 8px; }
+.segs i { height: 4px; border-radius: 2px; background: rgba(255 255 255 / 0.08); }
+.segs i.f { background: var(--axi-green); }
+.spark { width: 100%; height: 42px; display: block; margin: 8px 0 4px; }
+
+/* ═══ Popover ═══ */
+.popover { position: absolute; top: 44px; right: 6px; width: 360px; padding: 12px; z-index: 30; animation: drop var(--axi-ease); }
+@keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
+
+/* ═══ Sidebar: side AppBar that reserves its strip (island with an 8 px margin at the top, right and bottom) ═══ */
+.strip { position: absolute; top: 36px; right: 0; bottom: 0; width: var(--axi-sidebar-w); background: var(--axi-strip); border-left: 1px dashed var(--axi-border); z-index: 29; }
+.sidebar { position: absolute; top: 44px; right: 8px; bottom: 8px; width: calc(var(--axi-sidebar-w) - 8px); z-index: 30; display: flex; flex-direction: column; padding: 8px; animation: slide var(--axi-ease); }
+.note { position: absolute; right: calc(var(--axi-sidebar-w) + 16px); bottom: 16px; z-index: 28; padding: 5px 10px; border-radius: var(--axi-chip-radius); background: var(--axi-bg); border: 1px solid var(--axi-border); color: var(--axi-text-dim); font-size: 11px; }
+.kbd { font-family: var(--axi-mono); font-size: 10.5px; color: var(--axi-text-dim); background: var(--axi-tint); border: 1px solid var(--axi-border); border-radius: 4px; padding: 1px 6px; }
+.side-head .tools { display: flex; align-items: center; gap: 6px; }
+.sec.flash { animation: flash 900ms ease; }
+@keyframes flash { 30% { box-shadow: 0 0 0 1px var(--axi-accent), var(--axi-glow); } }
+@keyframes slide { from { opacity: 0; transform: translateX(12px); } }
+.side-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 8px; }
+.side-head .title { font-size: 13px; font-weight: 600; padding-left: 6px; }
+.side-body { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+.sec { background: var(--axi-tint); border-radius: var(--axi-chip-radius); }
+.sec-h { width: 100%; height: 28px; padding: 0 10px; display: flex; align-items: center; gap: 8px; border-radius: var(--axi-chip-radius); font-weight: 600; }
+.sec-h:hover { background: var(--axi-hover); }
+.sec-h .order { margin-left: auto; color: var(--axi-text-dim); font-size: 10.5px; font-weight: 500; }
+.sec-h .chev { color: var(--axi-text-dim); transition: transform var(--axi-ease); transform: rotate(90deg); }
+.sec[data-closed] .chev { transform: rotate(0deg); }
+.sec[data-closed] .sec-b { display: none; }
+.sec-b { padding: 4px 12px 12px; }
+.stat { font-size: 20px; font-weight: 600; color: var(--axi-text); }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.task { display: flex; align-items: center; gap: 10px; min-height: 28px; padding: 0 6px; border-radius: var(--axi-chip-radius); width: 100%; text-align: left; }
+.task:hover { background: var(--axi-hover); }
+.box { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--axi-text-dim); flex: none; display: grid; place-items: center; transition: background var(--axi-ease); }
+.box svg { width: 10px; height: 10px; stroke-width: 2.2; opacity: 0; }
+.task[aria-checked="true"] .box { border-color: transparent; background: var(--axi-focused); box-shadow: var(--axi-glow); color: var(--axi-on-accent); }
+.task[aria-checked="true"] .box svg { opacity: 1; }
+.task[aria-checked="true"] .t { color: var(--axi-text-dim); text-decoration: line-through; }
+.task .d { margin-left: auto; color: var(--axi-text-dim); font-size: 11px; }
+.task.overdue .t, .task.overdue .d { color: var(--axi-red); }
+.task.overdue .dotc { width: 6px; height: 6px; border-radius: 50%; background: var(--axi-red); flex: none; }
+.grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tile { height: 64px; border-radius: var(--axi-chip-radius); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: var(--axi-tint); font-size: 11px; transition: background 120ms ease; }
+.tile:hover { background: var(--axi-hover); }
+.tile svg { width: 18px; height: 18px; }
+.side-foot { padding-top: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+/* ═══ Settings ═══ */
+.v-settings .scrim { position: absolute; inset: 0; background: rgba(8 9 14 / 0.45); z-index: 25; }
+.settings { position: absolute; left: 410px; top: 200px; width: 1100px; height: 720px; z-index: 30; display: grid; grid-template-columns: 200px 1fr; overflow: hidden; }
+.s-nav { border-right: 1px solid var(--axi-border); padding: 14px 10px; display: flex; flex-direction: column; gap: 4px; }
+.s-brand { display: flex; align-items: center; gap: 8px; padding: 4px 8px 14px; font-weight: 600; }
+.s-nav .chip { height: 30px; width: 100%; color: var(--axi-text-dim); }
+.s-nav .chip:hover { color: var(--axi-text); }
+.s-nav .chip svg { width: 14px; height: 14px; }
+.s-main { padding: 18px 22px; display: flex; flex-direction: column; min-width: 0; }
+.s-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.s-top h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.s-top .acts { display: flex; gap: 6px; }
+.s-top .acts .chip { height: 28px; background: var(--axi-tint); }
+.close { width: 28px; height: 28px; justify-content: center; padding: 0; color: var(--axi-text-dim); }
+
+/* Layout */
+.preview { position: relative; height: 56px; border-radius: var(--axi-chip-radius); background: linear-gradient(160deg, #23283d, #12131c); border: 1px solid var(--axi-border); overflow: hidden; margin-bottom: 16px; }
+.preview .mini { position: absolute; left: 0; top: 10px; width: 1736px; transform: scale(0.6); transform-origin: 0 0; }
+.preview .mini .bar { position: relative; top: 0; }
+.preview-label { position: absolute; right: 10px; bottom: 6px; font-size: 10.5px; color: var(--axi-text-dim); }
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; flex: 1; min-height: 0; }
+.col { border: 1px solid var(--axi-border); border-radius: var(--axi-radius); padding: 10px; display: flex; flex-direction: column; gap: 6px; position: relative; }
+.col h3 { margin: 0 0 4px; font-size: 11px; font-weight: 600; color: var(--axi-text-dim); text-transform: uppercase; letter-spacing: 0.06em; display: flex; justify-content: space-between; }
+.mod { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: var(--axi-chip-radius); background: var(--axi-tint); transition: background 120ms ease; }
+.mod:hover { background: var(--axi-hover); }
+.mod .grip { color: var(--axi-text-dim); cursor: grab; font-size: 14px; letter-spacing: -1px; }
+.mod .name { flex: 1; color: var(--axi-text); }
+.mod .id { color: var(--axi-text-dim); font-family: var(--axi-mono); font-size: 10.5px; }
+.mod.off .name { color: var(--axi-text-dim); }
+.mod.lifted { background: #24273a; box-shadow: var(--axi-shadow), 0 0 0 1px var(--axi-border); transform: translate(10px, -4px) rotate(-1deg); }
+.drop { height: 36px; border-radius: var(--axi-chip-radius); border: 1.5px dashed rgba(141 188 255 / 0.4); display: flex; align-items: center; justify-content: center; color: var(--axi-accent); font-size: 11px; }
+
+/* 28×16 switch */
+.sw { width: 28px; height: 16px; border-radius: 8px; background: rgba(255 255 255 / 0.12); position: relative; flex: none; transition: background var(--axi-ease), box-shadow var(--axi-ease); }
+.sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--axi-text-dim); transition: transform var(--axi-ease), background var(--axi-ease); }
+.sw[aria-checked="true"] { background: var(--axi-focused); box-shadow: var(--axi-glow); }
+.sw[aria-checked="true"]::after { transform: translateX(12px); background: var(--axi-on-accent); }
+
+/* Modules */
+.mods-wrap { display: grid; grid-template-columns: 330px 1fr; gap: 16px; flex: 1; min-height: 0; }
+.mlist { display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+.mitem { width: 100%; text-align: left; padding: 9px 10px; border-radius: var(--axi-chip-radius); background: var(--axi-tint); display: grid; grid-template-columns: 16px 1fr auto; gap: 4px 10px; align-items: center; }
+.mitem:hover { background: var(--axi-hover); }
+.mitem.sel { background: var(--axi-pressed); box-shadow: inset 2px 0 0 var(--axi-accent); }
+.mitem .n { color: var(--axi-text); font-weight: 600; }
+.mitem .why { grid-column: 2 / 4; font-family: var(--axi-mono); font-size: 10.5px; }
+.pill { height: 18px; padding: 0 7px; border-radius: 9px; font-size: 10.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+.pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.p-ok { color: var(--axi-green); background: rgba(166 227 161 / 0.15); }
+.p-fail { color: var(--axi-red); background: rgba(243 139 168 / 0.15); }
+.p-rej { color: var(--axi-peach); background: rgba(250 179 135 / 0.15); }
+.p-warn { color: var(--axi-state-warning); background: rgba(249 226 175 / 0.15); }
+.p-off { color: var(--axi-text-dim); background: rgba(143 148 173 / 0.15); }
+.why.fail { color: var(--axi-red); } .why.rej { color: var(--axi-peach); }
+.detail { border: 1px solid var(--axi-border); border-radius: var(--axi-radius); padding: 16px 18px; overflow: auto; }
+.d-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.d-head h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.d-head .chip { height: 20px; background: var(--axi-tint); color: var(--axi-text-dim); font-family: var(--axi-mono); font-size: 10.5px; }
+.d-sub { color: var(--axi-text-dim); margin: 0 0 14px; }
+.d-sec { margin-top: 16px; }
+.d-sec > h4 { margin: 0 0 8px; font-size: 11px; font-weight: 600; color: var(--axi-text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+.perms { display: flex; gap: 6px; flex-wrap: wrap; }
+.perms .chip { background: var(--axi-tint); font-family: var(--axi-mono); font-size: 11px; }
+.perms .chip svg { color: var(--axi-teal); }
+.field { display: flex; align-items: center; gap: 14px; min-height: 36px; padding: 0 10px; border-radius: var(--axi-chip-radius); }
+.field:hover { background: var(--axi-tint); }
+.field .lbl { flex: 1; display: flex; flex-direction: column; }
+.field .lbl code { font-family: var(--axi-mono); font-size: 10.5px; color: var(--axi-text-dim); }
+.field .val { width: 3ch; text-align: right; color: var(--axi-text); }
+.enum { display: flex; gap: 3px; }
+.enum .workspace { padding: 0 10px; }
+
+/* Slider = 2 px meter + 12 px thumb */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 220px; height: 12px; background: transparent; cursor: pointer; margin: 0; }
+input[type="range"]::-webkit-slider-runnable-track { height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--axi-accent) var(--p, 50%), rgba(255 255 255 / 0.12) var(--p, 50%)); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5px; border-radius: 50%; background: var(--axi-focused); box-shadow: var(--axi-glow); }
+input[type="range"]::-moz-range-track { height: 2px; border-radius: 2px; background: rgba(255 255 255 / 0.12); }
+input[type="range"]::-moz-range-progress { height: 2px; background: var(--axi-accent); }
+input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--axi-accent); }
+input[type="range"]:focus-visible { outline: 2px solid var(--axi-accent); outline-offset: 4px; }
+
+/* ═══ View switcher + label ═══ */
+.switcher { position: absolute; left: 8px; bottom: 8px; z-index: 40; display: flex; align-items: center; gap: 3px; height: 32px; padding: 0 5px; }
+.switcher .lbl { color: var(--axi-text-dim); padding: 0 6px 0 4px; }
+.switcher .workspace { padding: 0 10px; }
+body[data-view="side"] .tag { display: none; }
+.tag { position: absolute; right: 16px; bottom: 12px; z-index: 5; color: rgba(205 214 244 / 0.45); font-size: 11px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ═══ Quota module (Aurora pieces only) ═══ */
+.q-chip { color: var(--axi-accent); gap: 8px; }
+.qseg { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 22px; color: var(--axi-text); }
+.qseg .ql { color: var(--c); font-weight: 700; font-size: 11px; }
+.qseg .value { min-width: 3.4ch; }
+.qseg .meter { left: 0; right: 0; color: var(--axi-green); }
+.qseg.warn .meter, .qseg.warn .value { color: var(--axi-state-warning); }
+.qseg.crit .meter, .qseg.crit .value { color: var(--axi-state-critical); }
+.q-chip .q-who { color: var(--axi-text-dim); }
+.q-chip.warning { color: var(--axi-state-warning); }
+.q-chip.critical { color: var(--axi-state-critical); }
+.qpop { position: absolute; top: 44px; right: 6px; width: 400px; max-height: 1000px; z-index: 30; display: flex; flex-direction: column; padding: 10px; animation: drop var(--axi-ease); }
+.qp-head { display: flex; align-items: center; gap: 10px; padding: 0 2px 8px; }
+.qp-head .title { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.qp-head .dim { margin-left: auto; font-size: 11px; }
+.filters { display: flex; gap: 3px; margin-bottom: 8px; }
+.filters .workspace { padding: 0 9px; }
+.qp-body { overflow: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+.qcard { background: var(--axi-tint); border-radius: var(--axi-chip-radius); padding: 10px 12px; box-shadow: inset 2px 0 0 var(--bar-c, transparent); }
+.qcard.warn { --bar-c: var(--axi-state-warning); }
+.qcard.crit { --bar-c: var(--axi-state-critical); }
+.qcard.err { --bar-c: var(--axi-red); opacity: .8; }
+.qcard[hidden] { display: none; }
+.qc-h { display: flex; align-items: center; gap: 8px; }
+.prov { color: var(--c); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.prov::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.p-plan { color: var(--axi-accent-2); background: rgba(180 190 254 / 0.15); }
+.p-plan::before { display: none; }
+.st { margin-left: auto; font-size: 10px; }
+.qc-h .pill:last-child { margin-left: auto; }
+.st.ok { color: var(--axi-green); } .st.warn { color: var(--axi-yellow); }
+.mail { color: var(--axi-text-dim); font-size: 11px; margin: 4px 0 8px; }
+.reqs { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: 11px; margin-bottom: 6px; }
+.reqs .lab { color: var(--axi-text-dim); text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; }
+.reqs b { font-weight: 600; color: var(--axi-text); } .reqs b.g { color: var(--axi-green); } .reqs b.r { color: var(--axi-red); }
+.strip { grid-column: 1 / 3; display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; height: 10px; }
+.strip i { border-radius: 2px; background: rgba(255 255 255 / 0.07); position: relative; overflow: hidden; }
+.strip i > b { position: absolute; left: 0; right: 0; bottom: 0; background: var(--axi-green); opacity: .85; }
+.strip i.f > b { background: var(--axi-red); }
+.grp { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--axi-border); }
+.grp-h { display: flex; align-items: center; gap: 6px; color: var(--axi-text-dim); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.grp-h svg { width: 11px; height: 11px; }
+.qb { position: relative; display: grid; grid-template-columns: 58px auto 1fr; align-items: center; gap: 8px; height: 26px; padding-bottom: 4px; }
+.qb .w { color: var(--axi-text-dim); }
+.qb .r { font-weight: 600; color: var(--axi-text); }
+.qb .t { color: var(--axi-text-dim); text-align: right; font-size: 11px; }
+.meter.q { left: 0; right: 0; bottom: 2px; height: 3px; color: var(--axi-green); }
+.qb.lo .meter.q, .srow.lo .meter.q { color: var(--axi-state-warning); } .qb.lo .r, .srow.lo .v { color: var(--axi-state-warning); }
+.qb.crit .meter.q, .srow.crit .meter.q { color: var(--axi-state-critical); } .qb.crit .r, .srow.crit .v { color: var(--axi-state-critical); }
+.note { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 11px; }
+.note.fail { color: var(--axi-red); font-family: var(--axi-mono); font-size: 10.5px; }
+.qp-foot { display: flex; gap: 6px; padding-top: 8px; }
+.qp-foot .chip { flex: 1; justify-content: center; color: var(--axi-text); }
+.srow { position: relative; display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 8px; height: 32px; padding-bottom: 5px; }
+.srow .dim { font-size: 11px; } .srow .v { font-weight: 600; color: var(--axi-green); }
+.srow.off .prov { opacity: .6; }
+.input { min-width: 260px; height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: var(--axi-chip-radius); background: rgba(0 0 0 / 0.25); border: 1px solid var(--axi-border); color: var(--axi-text); font-size: 11.5px; }
+.settings { top: 180px; height: 760px; }
+.pool { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 0 2px 8px; font-size: 11px; color: var(--axi-text-dim); }
+.pool b { font-weight: 600; } .pool b.g { color: var(--axi-green); } .pool b.y { color: var(--axi-state-warning); } .pool b.r { color: var(--axi-state-critical); }
+.qc-h .pill:last-child, .qc-h .st:last-child { margin-left: auto; }
+.hl { margin: -4px 0 0; font-size: 11px; color: var(--axi-text-dim); }
+.hl:empty { display: none; }
+.grp-tight { margin-top: 6px; padding-top: 6px; }
+.qb .w { white-space: nowrap; }
+.qb { grid-template-columns: 78px auto 1fr; }
+.inc { display: grid; grid-template-columns: 44px 34px 1fr auto; align-items: center; gap: 8px; height: 26px; font-size: 11px; }
+.inc .code { font-family: var(--axi-mono); font-weight: 600; color: var(--axi-state-critical); }
+.inc .code.y { color: var(--axi-state-warning); }
+.inc .ok { color: var(--axi-green); }
+.sub-h { margin: 10px 0 2px; color: var(--axi-text-dim); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; }
+</style>
+</head>
+<body data-view="pop">
+<!-- Icon sprite (in the product: local Nerd Font) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-term" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M4.5 6l2 2-2 2M8.5 10.5h3"/></symbol>
+  <symbol id="i-music" viewBox="0 0 16 16"><path d="M6 12V3.5l7-1.5V10.5"/><circle cx="4.5" cy="12" r="1.8"/><circle cx="11.5" cy="10.5" r="1.8"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 16 16"><path d="M11 4L6 8l5 4zM4.5 4v8"/></symbol>
+  <symbol id="i-next" viewBox="0 0 16 16"><path d="M5 4l5 4-5 4zM11.5 4v8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8l2 2 3.5-4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 16 16"><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8z"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M6 1.5v2.5M10 1.5v2.5M6 12v2.5M10 12v2.5M1.5 6h2.5M1.5 10h2.5M12 6h2.5M12 10h2.5"/></symbol>
+  <symbol id="i-ram" viewBox="0 0 16 16"><rect x="1.5" y="4.5" width="13" height="6" rx="1"/><path d="M4 10.5v2M7 10.5v2M10 10.5v2M13 10.5v2M4.5 7h1M7.5 7h1M10.5 7h1"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 16 16"><path d="M2.5 6v4h2.5L8.5 13V3L5 6z"/><path d="M11 5.5a3.5 3.5 0 010 5M12.8 3.8a6 6 0 010 8.4"/></symbol>
+  <symbol id="i-wifi3" viewBox="0 0 16 16"><path d="M3.5 7.5a6.5 6.5 0 019 0M5.5 9.7a3.6 3.6 0 015 0"/><path d="M1.3 5.2a9.8 9.8 0 0113.4 0" opacity=".3"/><circle cx="8" cy="12" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-bat" viewBox="0 0 16 16"><rect x="1.5" y="4.5" width="11.5" height="7" rx="1.5"/><path d="M14.5 7v2"/><rect x="3" y="6" width="5.6" height="4" rx=".5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 16 16"><path d="M4.5 12.5h7a3 3 0 00.3-6 4 4 0 00-7.6-1A3.3 3.3 0 004.5 12.5z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 16 16"><path d="M8 1.8L1.5 13.5h13z"/><path d="M8 6.2v3.5M8 11.6v.1"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 16 16"><path d="M1.5 4.5a1 1 0 011-1h3.5l1.5 1.5h6a1 1 0 011 1v6.5a1 1 0 01-1 1h-11a1 1 0 01-1-1z"/></symbol>
+  <symbol id="i-note" viewBox="0 0 16 16"><path d="M8 1.5l5.5 4-2 8h-7l-2-8z"/><path d="M8 1.5v12"/></symbol>
+  <symbol id="i-code" viewBox="0 0 16 16"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5M9 3l-2 10"/></symbol>
+  <symbol id="i-shot" viewBox="0 0 16 16"><path d="M2 5.5v-2a1 1 0 011-1h2M11 2.5h2a1 1 0 011 1v2M14 10.5v2a1 1 0 01-1 1h-2M5 13.5H3a1 1 0 01-1-1v-2"/><circle cx="8" cy="8" r="2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 6h13M6 6v7.5M10 6v7.5"/></symbol>
+  <symbol id="i-puzzle" viewBox="0 0 16 16"><path d="M3 4.5h3a1.5 1.5 0 113 0h3v3a1.5 1.5 0 110 3v3H9a1.5 1.5 0 10-3 0H3v-3a1.5 1.5 0 100-3z"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 16 16"><path d="M8 1.8a6.2 6.2 0 100 12.4c1 0 1.4-.7 1-1.5-.5-1 .2-2 1.3-2h1.6a2.3 2.3 0 002.3-2.4A6.4 6.4 0 008 1.8z"/><circle cx="5" cy="7" r=".8"/><circle cx="8" cy="4.8" r=".8"/><circle cx="11" cy="6.5" r=".8"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 16 16"><path d="M1.5 8.5h3l2-5 3 9 2-4h3"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5 3.5L2 6.5l3 3"/><path d="M2 6.5h7.5a4 4 0 010 8H7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 3v10M4 9l4 4 4-4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.5l5.5 2v4.2c0 3.2-2.3 5.6-5.5 6.8-3.2-1.2-5.5-3.6-5.5-6.8V3.5z"/></symbol>
+  <symbol id="i-sidebar" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M10 2.5v11"/><path d="M11.6 5.5h1M11.6 8h1M11.6 10.5h1"/></symbol>
+  <symbol id="i-bt" viewBox="0 0 16 16"><path d="M4.5 5l7 6L8 14V2l3.5 3-7 6"/></symbol>
+</svg>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gauge" viewBox="0 0 16 16"><path d="M2.5 11.5a5.5 5.5 0 1111 0"/><path d="M8 11.5l3-4"/><circle cx="8" cy="11.5" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 16 16"><path d="M13 8a5 5 0 11-1.5-3.6"/><path d="M13 2.5v2.5h-2.5"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 16 16"><path d="M2 8s2.2-4 6-4 6 4 6 4-2.2 4-6 4-6-4-6-4z"/><circle cx="8" cy="8" r="1.8"/><path d="M2.5 13.5l11-11"/></symbol>
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v3.6M8 5.2v.1"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 16 16"><path d="M6 1.5v3M10 1.5v3M4.5 4.5h7v3a3.5 3.5 0 01-7 0zM8 11v3.5"/></symbol>
+  <symbol id="i-key" viewBox="0 0 16 16"><circle cx="5" cy="10.5" r="2.8"/><path d="M7 8.5l6.5-6.5M11 4.5l1.8 1.8M9.5 6l1.3 1.3"/></symbol>
+</svg>
+
+<main class="desktop" aria-label="Desktop with GlazeWM tiled windows">
+  <section class="win main"><header class="wtitle">WindowsTerminal · pi<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></header><div class="wbody"><b>pi</b> · lab05-axi-bar<br>&gt; design the quota module on top of CLIProxyAPI<br>· GET …/cpa-quota-api-extension/v1/quotas → 200 · 7 accounts<br>· GET …/cpa-quota-api-extension/v1/health → 200<br>&gt; _</div></section>
+  <section class="win"><header class="wtitle">CLIProxyAPI · log<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></header><div class="wbody"><b>CLIProxyAPI</b> · 127.0.0.1:8317<br>[info] quota fetch antigravity a1 · 182 ms<br>[warn] codex c1 · 429 · cooldown hasta 23:10<br>[info] claude k1 · ratelimit unified allowed</div></section>
+  <section class="win"><header class="wtitle">VS Code · index.ts<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></header><div class="wbody"><b>VS Code</b> · modules/quota/index.ts<br>export default defineModule({<br>&nbsp;&nbsp;id: 'quota', apiVersion: 1, …</div></section>
+</main>
+
+<!-- ═══ Bar ═══ -->
+<header class="bar" id="bar" aria-label="axi-bar">
+  <nav class="island left" aria-label="Workspaces">
+    <button class="chip logo" aria-label="axi menu"><span class="lam">Λ</span>XI</button>
+    <div class="workspaces">
+      <button class="workspace focused" aria-current="true">1</button>
+      <button class="workspace displayed">2</button>
+      <button class="workspace displayed">3</button>
+      <button class="workspace">9</button>
+    </div>
+    <span class="sep"></span>
+    <span class="chip window-title"><svg class="i"><use href="#i-term"/></svg><span class="process">WindowsTerminal</span><span>· pi</span></span>
+  </nav>
+  <div class="island center">
+    <button class="chip clock"><span class="date">Wed 18 Nov</span><span class="dot"></span><span class="time">21:42</span></button>
+  </div>
+  <div class="island right">
+    <button class="chip q-chip open" id="qchip" aria-expanded="true" aria-controls="qpop" title="AI quotas" aria-label="AI quotas"><svg class="i"><use href="#i-gauge"/></svg></button>
+    <button class="chip m-launch" aria-label="Launcher"><svg class="i"><use href="#i-bolt"/></svg></button>
+    <span class="sep"></span>
+    <button class="chip m-cpu"><svg class="i"><use href="#i-cpu"/></svg><span class="value">23%</span><span class="meter"><span style="width:23%"></span></span></button>
+    <button class="chip m-ram"><svg class="i"><use href="#i-ram"/></svg><span class="value">61%</span><span class="meter"><span style="width:61%"></span></span></button>
+    <button class="chip m-vol"><svg class="i"><use href="#i-vol"/></svg><span class="value">70%</span></button>
+    <span class="sep"></span>
+    <button class="chip m-net"><svg class="i"><use href="#i-wifi3"/></svg><svg class="i" style="color:var(--axi-green)"><use href="#i-bat"/></svg><span class="value">64%</span></button>
+    <span class="sep"></span>
+    <button class="chip sb-toggle" id="sbtn" aria-pressed="false" aria-controls="sidebar" title="Control center · alt+shift+s" aria-label="Control center (alt+shift+s)"><svg class="i"><use href="#i-sidebar"/></svg></button>
+  </div>
+</header>
+
+<!-- ═══ View 1: popover ═══ -->
+<section class="view v-pop">
+  <div class="island qpop" id="qpop" role="dialog" aria-label="AI quotas">
+    <div class="qp-head">
+      <span class="title"><svg class="i" style="color:var(--axi-accent)"><use href="#i-gauge"/></svg>AI quotas</span>
+      <span class="dim" title="Plugin cache: 30 min">cpa-quota · cache from 12 min ago</span>
+      
+    </div>
+    <div class="pool" aria-label="Account status according to /health">
+      <span><b class="g">3</b> operational</span><span><b class="y">1</b> degraded</span><span><b class="r">2</b> limited</span><span><b class="r">1</b> unauthorized</span>
+    </div>
+    <div class="filters" role="radiogroup" aria-label="Filter">
+      <button class="workspace focused" role="radio" aria-checked="true">All · 7</button>
+      <button class="workspace" role="radio" aria-checked="false">Antigravity · 5</button>
+      <button class="workspace" role="radio" aria-checked="false">Claude · 2</button>
+    </div>
+    <div class="qp-body">
+      <!-- Order: first the ones that need attention (/health state), then by lowest quota -->
+      <article class="qcard crit">
+        <header class="qc-h"><span class="prov" style="--c:var(--axi-peach)">Claude</span><span class="pill p-fail">limited · back at 16:42</span></header>
+        <div class="mail mono">account1@example.com</div>
+        <p class="hl">429 2 min ago · last success 1 h ago</p>
+        <div class="grp grp-tight">
+          <div class="qb crit"><span class="w">5 h</span><span class="r">depleted</span><span class="t">in 2 h 12 min</span><span class="meter q"><span style="width:0%"></span></span></div>
+          <div class="qb lo"><span class="w">Weekly</span><span class="r">12 % left</span><span class="t">Fri 19:30</span><span class="meter q"><span style="width:12%"></span></span></div>
+        </div>
+      </article>
+
+      <article class="qcard err">
+        <header class="qc-h"><span class="prov" style="--c:var(--axi-teal)">Antigravity</span><span class="pill p-fail">unauthorized</span></header>
+        <div class="mail mono">account2@example.com</div>
+        <p class="note fail"><svg class="i"><use href="#i-alert"/></svg>401 · token expired. The plugin does not renew it: sign in again in CPAMC.</p>
+      </article>
+
+      <article class="qcard crit">
+        <header class="qc-h"><span class="prov" style="--c:var(--axi-teal)">Antigravity</span><span class="pill p-fail">limited · back at 15:10</span></header>
+        <div class="mail mono">account3@example.com</div>
+        <p class="hl">no quota left in any group</p>
+        <div class="grp grp-tight">
+          <div class="qb crit"><span class="w" title="gemini-3-pro-high · gemini-3-flash">Gemini</span><span class="r">depleted</span><span class="t">in 4 h 40 min</span><span class="meter q"><span style="width:0%"></span></span></div>
+          <div class="qb crit"><span class="w" title="claude-sonnet-4-6 · claude-opus-4-6-thinking · gpt-oss-120b">Claude · GPT</span><span class="r">depleted</span><span class="t">in 2 h 5 min</span><span class="meter q"><span style="width:0%"></span></span></div>
+        </div>
+      </article>
+
+      <article class="qcard warn">
+        <header class="qc-h"><span class="prov" style="--c:var(--axi-teal)">Antigravity</span><span class="pill p-warn">degraded</span></header>
+        <div class="mail mono">account4@example.com</div>
+        <p class="hl">3 failures with 503 in 10 min · still receiving traffic</p>
+        <div class="grp grp-tight">
+          <div class="qb lo"><span class="w" title="gemini-3-pro-high · gemini-3-flash">Gemini</span><span class="r">20 % left</span><span class="t">in 4 h 40 min</span><span class="meter q"><span style="width:20%"></span></span></div>
+          <div class="qb lo"><span class="w" title="claude-sonnet-4-6 · claude-opus-4-6-thinking · gpt-oss-120b">Claude · GPT</span><span class="r">10 % left</span><span class="t">in 2 h 5 min</span><span class="meter q"><span style="width:10%"></span></span></div>
+        </div>
+      </article>
+      <article class="qcard">
+        <header class="qc-h"><span class="prov" style="--c:var(--axi-peach)">Claude</span><span class="st ok" title="Operational">●</span></header>
+        <div class="mail mono">account5@example.com</div>
+        <p class="hl">last success 3 min ago</p>
+        <div class="grp grp-tight">
+          <div class="qb "><span class="w">5 h</span><span class="r">62 % left</span><span class="t">in 2 h 12 min</span><span class="meter q"><span style="width:62%"></span></span></div>
+          <div class="qb "><span class="w">Weekly</span><span class="r">39 % left</span><span class="t">Fri 19:30</span><span class="meter q"><span style="width:39%"></span></span></div>
+        </div>
+      </article>
+
+      <article class="qcard ">
+        <header class="qc-h"><span class="prov" style="--c:var(--axi-teal)">Antigravity</span><span class="st ok" title="Operational">●</span></header>
+        <div class="mail mono">account6@example.com</div>
+        <p class="hl">last success 6 min ago</p>
+        <div class="grp grp-tight">
+          <div class="qb "><span class="w" title="gemini-3-pro-high · gemini-3-flash">Gemini</span><span class="r">80 % left</span><span class="t">in 4 h 40 min</span><span class="meter q"><span style="width:80%"></span></span></div>
+          <div class="qb "><span class="w" title="claude-sonnet-4-6 · claude-opus-4-6-thinking · gpt-oss-120b">Claude · GPT</span><span class="r">40 % left</span><span class="t">in 2 h 5 min</span><span class="meter q"><span style="width:40%"></span></span></div>
+        </div>
+      </article>
+
+      <article class="qcard ">
+        <header class="qc-h"><span class="prov" style="--c:var(--axi-teal)">Antigravity</span><span class="st ok" title="Operational">●</span></header>
+        <div class="mail mono">account7@example.com</div>
+        <p class="hl">last success 12 min ago</p>
+        <div class="grp grp-tight">
+          <div class="qb "><span class="w" title="gemini-3-pro-high · gemini-3-flash">Gemini</span><span class="r">100 % left</span><span class="t">in 4 h 40 min</span><span class="meter q"><span style="width:100%"></span></span></div>
+          <div class="qb "><span class="w" title="claude-sonnet-4-6 · claude-opus-4-6-thinking · gpt-oss-120b">Claude · GPT</span><span class="r">50 % left</span><span class="t">in 2 h 5 min</span><span class="meter q"><span style="width:50%"></span></span></div>
+        </div>
+      </article>
+    </div>
+    <div class="qp-foot">
+      <button class="chip tall tint" title="GET /quotas?refresh=true · queries the providers through CPA"><svg class="i"><use href="#i-refresh"/></svg>Check now</button>
+      <button class="chip tall tint" data-go="side">Open in the control center</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ View 2: sidebar ═══ -->
+<section class="view v-side">
+  <div class="strip" aria-hidden="true"></div>
+  <p class="note">GlazeWM tiles the windows in the free area · 400 px reserved strip (AppBar)</p>
+  <aside class="island sidebar" id="sidebar" aria-label="Control center">
+    <div class="side-head"><span class="title">Control center</span><span class="tools"><kbd class="kbd" title="GlazeWM shortcut (example)">alt+shift+s</kbd><button class="chip close" id="sclose" aria-label="Close control center" title="Close · does not close on Esc or focus loss"><svg class="i"><use href="#i-x"/></svg></button></span></div>
+    <div class="side-body">
+      <section class="sec" data-closed>
+        <button class="sec-h" aria-expanded="false"><svg class="i" style="color:var(--axi-green)"><use href="#i-bolt"/></svg>Power and network<span class="order">10</span><svg class="i chev"><use href="#i-chev"/></svg></button>
+        <div class="sec-b dim">64 % · MiCasa-5G</div>
+      </section>
+      <section class="sec" data-closed>
+        <button class="sec-h" aria-expanded="false"><svg class="i" style="color:var(--axi-peach)"><use href="#i-cpu"/></svg>System<span class="order">20</span><svg class="i chev"><use href="#i-chev"/></svg></button>
+        <div class="sec-b dim">CPU 23 % · RAM 61 %</div>
+      </section>
+      <section class="sec" id="sec-quota">
+        <button class="sec-h" aria-expanded="true"><svg class="i" style="color:var(--axi-accent)"><use href="#i-gauge"/></svg>AI quotas<span class="order">25</span><svg class="i chev"><use href="#i-chev"/></svg></button>
+        <div class="sec-b">
+          <div class="pool" style="padding:0 0 4px"><span><b class="g">3</b> operational</span><span><b class="y">1</b> degraded</span><span><b class="r">3</b> out of service</span></div>
+          <div class="srow crit"><span class="prov" style="--c:var(--axi-teal)">Antigravity</span><span class="dim">worst: account3 · back at 15:10</span><span class="v">0 %</span><span class="meter q"><span style="width:0%"></span></span></div>
+          <div class="srow crit"><span class="prov" style="--c:var(--axi-peach)">Claude</span><span class="dim">worst: account1 · 5 h · back at 16:42</span><span class="v">0 %</span><span class="meter q"><span style="width:0%"></span></span></div>
+          <div class="sub-h">Latest failures · /incidents</div>
+          <div class="inc"><span class="dim">14:28</span><span class="code">429</span><span>Claude · account1</span><span class="dim">open</span></div>
+          <div class="inc"><span class="dim">14:25</span><span class="code y">503</span><span>Antigravity · account4…</span><span class="dim">open</span></div>
+          <div class="inc"><span class="dim">14:24</span><span class="code">401</span><span>Antigravity · account2</span><span class="dim">open</span></div>
+          <div class="inc"><span class="dim">11:02</span><span class="code">429</span><span>Antigravity · account7</span><span class="ok">resolved 11:40</span></div>
+          <button class="chip tall tint btn-wide" data-go="pop"><svg class="i"><use href="#i-gauge"/></svg>See all 7 accounts</button>
+        </div>
+      </section>
+      <section class="sec" data-closed>
+        <button class="sec-h" aria-expanded="false"><svg class="i" style="color:var(--axi-yellow)"><use href="#i-check"/></svg>Tasks<span class="order">30</span><svg class="i chev"><use href="#i-chev"/></svg></button>
+        <div class="sec-b dim">3 pending · 1 overdue</div>
+      </section>
+    </div>
+    <div class="side-foot"><button class="chip tall tint" data-go="mods"><svg class="i"><use href="#i-gear"/></svg>Settings</button><span class="dim" style="font-size:11px">quota · cache from 12 min ago</span></div>
+  </aside>
+</section>
+
+<!-- ═══ View 3: module settings ═══ -->
+<section class="view v-settings">
+  <div class="scrim"></div>
+  <div class="island settings" role="dialog" aria-label="axi-bar settings">
+    <nav class="s-nav" aria-label="Settings sections">
+      <div class="s-brand"><span class="logo" style="padding:0"><span class="lam">Λ</span>XI</span><span class="dim" style="font-weight:500">Settings</span></div>
+      <button class="chip"><svg class="i"><use href="#i-layout"/></svg>Layout</button>
+      <button class="chip is-on"><svg class="i"><use href="#i-puzzle"/></svg>Modules</button>
+      <button class="chip"><svg class="i"><use href="#i-palette"/></svg>Appearance</button>
+      <button class="chip"><svg class="i"><use href="#i-pulse"/></svg>Diagnostics</button>
+    </nav>
+    <div class="s-main">
+      <div class="s-top"><h2>Modules</h2><div class="acts"><button class="chip close" aria-label="Close settings"><svg class="i"><use href="#i-x"/></svg></button></div></div>
+      <div class="mods-wrap">
+        <div class="mlist" role="listbox" aria-label="Installed modules">
+          <button class="mitem sel" role="option" aria-selected="true"><svg class="i" style="color:var(--axi-accent)"><use href="#i-gauge"/></svg><span class="n">quota</span><span class="pill p-ok">active</span></button>
+          <button class="mitem" role="option" aria-selected="false"><svg class="i" style="color:var(--axi-teal)"><use href="#i-wifi3"/></svg><span class="n">power-net</span><span class="pill p-ok">active</span></button>
+          <button class="mitem" role="option" aria-selected="false"><svg class="i" style="color:var(--axi-peach)"><use href="#i-cpu"/></svg><span class="n">system</span><span class="pill p-ok">active</span></button>
+          <button class="mitem" role="option" aria-selected="false"><svg class="i" style="color:var(--axi-red)"><use href="#i-cloud"/></svg><span class="n">weather-x</span><span class="pill p-fail">failed</span><span class="why fail">timeout 5000 ms · retry in 30 s</span></button>
+        </div>
+        <section class="detail" aria-label="quota detail">
+          <div class="d-head"><svg class="i" style="color:var(--axi-accent);width:18px;height:18px"><use href="#i-gauge"/></svg><h3>quota</h3><span class="chip">v0.1.0</span><span class="chip">api 1</span><span class="pill p-ok" style="margin-left:auto">active</span></div>
+          <p class="d-sub">Limits of your AI plans, read from the cpa-quota-api-extension plugin of CLIProxyAPI. axi never talks to the providers.</p>
+          <div class="d-sec"><h4>Declared permissions</h4>
+            <div class="perms">
+              <span class="chip"><svg class="i"><use href="#i-plug"/></svg>http: 127.0.0.1:8317</span>
+              <span class="chip"><svg class="i"><use href="#i-key"/></svg>secret: cpa-management-key</span>
+            </div>
+          </div>
+          <div class="d-sec"><h4>Connection</h4>
+            <div class="field"><span class="lbl">CLIProxyAPI URL<code>baseUrl · string · routes /v0/management/plugins/cpa-quota-api-extension/v1</code></span><span class="input mono">http://127.0.0.1:8317</span></div>
+            <div class="field"><span class="lbl">Management key<code>managementKey · secret · Credential Manager</code></span><span class="input mono">••••••••••••</span></div>
+            <div class="field"><span class="lbl">Status</span><span class="pill p-ok">cpa-quota-api-extension 0.3.0 · 7 accounts</span><button class="chip tint">Test connection</button></div>
+          </div>
+          <div class="d-sec"><h4>Settings · generated from JSON Schema</h4>
+            <div class="field"><span class="lbl">Read the plugin every (s)<code>refreshSeconds · integer 60–900 · reads the plugin cache (30 min); does not query the providers</code></span><input type="range" min="60" max="900" step="30" value="120" aria-label="Read the plugin every"><span class="val">120</span></div>
+            <div class="field"><span class="lbl">Warn below (%)<code>warnBelow · integer 5–50</code></span><input type="range" min="5" max="50" value="25" aria-label="Warn below"><span class="val">25</span></div>
+            <div class="field"><span class="lbl">Critical below (%)<code>criticalBelow · integer 1–30</code></span><input type="range" min="1" max="30" value="10" aria-label="Critical below"><span class="val">10</span></div>
+            </div>
+          <div class="d-sec"><h4>Windows notifications</h4>
+            <div class="field"><span class="lbl">Quota below critical<code>notify.quotaCritical · boolean</code></span><button class="sw" role="switch" aria-checked="true" aria-label="Quota below critical"></button></div>
+            <div class="field"><span class="lbl">Rate-limited account (429)<code>notify.rateLimited · boolean · /health state</code></span><button class="sw" role="switch" aria-checked="true" aria-label="Rate-limited account"></button></div>
+            <div class="field"><span class="lbl">Unauthorized account (401 / 403)<code>notify.unauthorized · boolean · asks to sign in again in CPAMC</code></span><button class="sw" role="switch" aria-checked="true" aria-label="Unauthorized account"></button></div>
+            <div class="field"><span class="lbl">Degraded account<code>notify.degraded · boolean · ≥ 3 failures in 10 min</code></span><button class="sw" role="switch" aria-checked="false" aria-label="Degraded account"></button></div>
+            <div class="field"><span class="lbl">When it recovers<code>notify.recovery · boolean</code></span><button class="sw" role="switch" aria-checked="false" aria-label="When it recovers"></button></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<nav class="island switcher" aria-label="Artboard view">
+  <span class="lbl">View</span>
+  <button class="workspace" data-go="pop">Bar + popover</button>
+  <button class="workspace" data-go="side">Sidebar</button>
+  <button class="workspace" data-go="mods">Settings · quota</button>
+</nav>
+<div class="tag">02 Quota module · cpa-quota-api-extension plugin — native Aurora</div>
+
+<script>
+(function () {
+  var body = document.body, qc = document.getElementById('qchip'), sbtn = document.getElementById('sbtn');
+  function go(v) {
+    body.dataset.view = v;
+    document.querySelectorAll('.switcher [data-go]').forEach(function (b) {
+      var on = b.dataset.go === v; b.classList.toggle('focused', on); b.setAttribute('aria-pressed', on);
+    });
+    qc.classList.toggle('open', v === 'pop'); qc.setAttribute('aria-expanded', v === 'pop');
+    sbtn.classList.toggle('is-on', v === 'side'); sbtn.setAttribute('aria-pressed', v === 'side');
+  }
+  document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.go); }); });
+  // Toggle: core button (or shortcut). No Esc, outside click or focus loss.
+  sbtn.addEventListener('click', function () { go(body.dataset.view === 'side' ? 'pop' : 'side'); });
+  document.getElementById('sclose').addEventListener('click', function () { go('pop'); });
+  // With the sidebar open, the chip with a section goes to its section instead of opening a popover.
+  qc.addEventListener('click', function () {
+    if (body.dataset.view === 'side') {
+      var s = document.getElementById('sec-quota');
+      s.removeAttribute('data-closed');
+      s.scrollIntoView({ block: 'nearest' });
+      s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash');
+    } else { go('pop'); }
+  });
+  document.querySelectorAll('.sec-h').forEach(function (h) {
+    h.addEventListener('click', function () {
+      var s = h.parentElement, closed = s.hasAttribute('data-closed');
+      s.toggleAttribute('data-closed', !closed); h.setAttribute('aria-expanded', closed);
+    });
+  });
+  document.querySelectorAll('[role="switch"]').forEach(function (el) {
+    el.addEventListener('click', function () { el.setAttribute('aria-checked', el.getAttribute('aria-checked') !== 'true'); });
+  });
+  document.querySelectorAll('[role="radiogroup"]').forEach(function (g) {
+    g.querySelectorAll('[role="radio"]').forEach(function (r) {
+      r.addEventListener('click', function () {
+        g.querySelectorAll('[role="radio"]').forEach(function (o) { o.setAttribute('aria-checked', o === r); o.classList.toggle('focused', o === r); });
+        if (g.classList.contains('filters')) {
+          var t = r.textContent.trim().split(' ')[0];
+          document.querySelectorAll('.qcard').forEach(function (c) {
+            var p = c.querySelector('.prov').textContent;
+            c.hidden = !(t === 'All' || p.indexOf(t) === 0);
+          });
+        }
+      });
+    });
+  });
+  document.querySelectorAll('[role="listbox"] [role="option"]').forEach(function (o) {
+    o.addEventListener('click', function () {
+      o.parentElement.querySelectorAll('[role="option"]').forEach(function (x) { x.setAttribute('aria-selected', x === o); x.classList.toggle('sel', x === o); });
+    });
+  });
+  document.querySelectorAll('input[type="range"]').forEach(function (r) {
+    var out = r.nextElementSibling;
+    function upd() { r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); out.textContent = r.value; }
+    r.addEventListener('input', upd); upd();
+  });
+  go('pop');
+})();
+</script>
+</body>
+</html>

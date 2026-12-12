@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/quad-vid/axi-bar/security/advisories/new
+    about: Report vulnerabilities privately, never in a public issue.
+  - name: Zebar questions
+    url: https://github.com/glzr-io/zebar/discussions
+    about: Questions about Zebar itself rather than axi-bar.
