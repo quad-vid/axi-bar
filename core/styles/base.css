@@ -1,0 +1,54 @@
+/* Page-level defaults shared by the four widget windows. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: transparent;
+}
+
+body {
+  font-family: var(--axi-font);
+  font-size: var(--axi-font-size);
+  font-weight: 500;
+  color: var(--axi-text);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keep system scrollbars in high-contrast mode. */
+@media (forced-colors: none) {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--axi-scroll-thumb);
+    border-radius: var(--axi-radius);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--axi-scroll-thumb-hover);
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--axi-scroll-thumb) transparent;
+    }
+  }
+}

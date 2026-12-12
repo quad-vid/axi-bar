@@ -1,0 +1,24 @@
+node_modules/
+dist/
+/dist-modules/
+/.dist-modules-*/
+.design-canvas/
+coverage/
+test-results/
+playwright-report/
+.vite/
+
+# Local research and agent state (not published)
+spikes/
+odd/
+.atl/
+.codegraph/
+
+# Environment files, logs, editors, OS
+.env
+.env.*
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

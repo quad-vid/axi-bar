@@ -1,0 +1,21 @@
+{
+  "id": "demo-stream",
+  "name": "Demo stream",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "kind": "stream",
+  "slot": "right",
+  "priority": 10,
+  "command": {
+    "program": "powershell",
+    "args": [
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$n=0;while($true){$n++;@{text=[string]$n;icon='clock';tooltip=('demo-stream tick '+$n)}|ConvertTo-Json -Compress;if($n%5 -eq 0){''};Start-Sleep 1}"
+    ]
+  },
+  "permissions": {
+    "shell": ["powershell"]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "items": [
+    {
+      "auth_index": "ag5",
+      "id": 3,
+      "opened_at": "2026-11-17T22:16:32.895764027Z",
+      "provider": "antigravity",
+      "state": "unauthorized",
+      "status_code": 401
+    },
+    {
+      "auth_index": "ag3",
+      "id": 2,
+      "opened_at": "2026-11-17T22:17:32.895746749Z",
+      "provider": "antigravity",
+      "state": "upstream_5xx",
+      "status_code": 503
+    },
+    {
+      "auth_index": "cl2",
+      "id": 1,
+      "opened_at": "2026-11-17T22:20:32.895714383Z",
+      "provider": "claude",
+      "state": "rate_limited",
+      "status_code": 429
+    }
+  ],
+  "page": {
+    "count": 3,
+    "next_cursor": ""
+  }
+}

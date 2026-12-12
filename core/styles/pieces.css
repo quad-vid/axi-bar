@@ -1,0 +1,171 @@
+/* The five Aurora pieces (+ badge and states). Source: design/axi-bar-aurora/01-aurora-native.html */
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--axi-accent);
+  outline-offset: 2px;
+  border-radius: var(--axi-chip-radius);
+}
+
+/* Piece 1: island */
+.axi-island {
+  position: relative;
+  background: var(--axi-bg);
+  border: 1px solid var(--axi-border);
+  border-radius: var(--axi-radius);
+  box-shadow: var(--axi-shadow);
+}
+
+.axi-island::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(141 188 255 / 0.55) 30%,
+    rgba(180 190 254 / 0.55) 70%,
+    transparent
+  );
+}
+
+/* Piece 2: chip */
+.axi-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--axi-chip-radius);
+  white-space: nowrap;
+  position: relative;
+  transition:
+    background var(--axi-ease),
+    color var(--axi-ease),
+    transform var(--axi-ease);
+}
+
+button.axi-chip:hover {
+  background: var(--axi-hover);
+}
+
+button.axi-chip:active {
+  background: var(--axi-pressed);
+  transform: translateY(0.5px);
+}
+
+/* Piece 3: focused workspace (= any selection / ON state) */
+.axi-workspace {
+  height: 22px;
+  min-width: 22px;
+  padding: 0 7px;
+  border-radius: var(--axi-chip-radius);
+  color: var(--axi-text-dim);
+  font-weight: 600;
+  background: var(--axi-tint);
+  transition:
+    background var(--axi-ease),
+    color var(--axi-ease),
+    min-width var(--axi-ease),
+    box-shadow var(--axi-ease);
+}
+
+.axi-workspace:hover {
+  background: var(--axi-hover);
+  color: var(--axi-text);
+}
+
+.axi-workspace.focused {
+  min-width: 30px;
+  color: var(--axi-on-accent);
+  background: var(--axi-focused);
+  box-shadow: var(--axi-glow);
+}
+
+/* Piece 4: 2 px meter under a chip; the width is set by the consumer */
+.axi-meter {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255 255 255 / 0.08);
+  overflow: hidden;
+}
+
+.axi-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transition: width 600ms ease;
+}
+
+/* Piece 5: separator */
+.axi-sep {
+  width: 1px;
+  height: 14px;
+  margin: 0 3px;
+  background: var(--axi-border);
+  flex: none;
+}
+
+/* Badge: red 14 px pill on the top right of a chip */
+.axi-badge {
+  position: absolute;
+  top: -3px;
+  right: -2px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: var(--axi-red);
+  color: var(--axi-on-accent);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
+
+/* Module states */
+.axi-state-active {
+  color: var(--axi-state-active);
+}
+
+.axi-state-warning {
+  color: var(--axi-state-warning);
+}
+
+.axi-state-critical {
+  color: var(--axi-state-critical);
+}
+
+.axi-state-muted {
+  color: var(--axi-state-muted);
+}
+
+.axi-state-failed {
+  opacity: 0.5;
+  color: var(--axi-state-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

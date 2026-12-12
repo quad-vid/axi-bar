@@ -1,0 +1,27 @@
+{
+  "id": "systray",
+  "name": "System tray",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "ui",
+  "slot": "right",
+  "priority": 80,
+  "entry": "index.js",
+  "panel": "panel.js",
+  "permissions": {
+    "providers": ["systray"]
+  },
+  "settings": {
+    "type": "object",
+    "properties": {
+      "maxIcons": {
+        "type": "integer",
+        "default": 6,
+        "minimum": 0,
+        "maximum": 30,
+        "title": "Icons shown in the bar",
+        "description": "The rest open from the arrow."
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "system",
+  "name": "System",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "ui",
+  "slot": "right",
+  "priority": 50,
+  "entry": "index.js",
+  "sidebarSection": {
+    "entry": "section.js",
+    "title": "System",
+    "order": 20
+  },
+  "permissions": { "providers": ["cpu", "memory", "audio"] }
+}

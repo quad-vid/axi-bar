@@ -1,0 +1,14 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: prettier
+      glob: '*.{js,mjs,ts,svelte,css,html,json,jsonc,md,yml,yaml}'
+      run: pnpm exec prettier --check {staged_files}
+    - name: eslint
+      glob: '*.{js,mjs,ts,svelte}'
+      run: pnpm exec eslint --max-warnings 0 {staged_files}
+
+commit-msg:
+  jobs:
+    - name: conventional-commits
+      run: node scripts/check-commit-msg.mjs {1}

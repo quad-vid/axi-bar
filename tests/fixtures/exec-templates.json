@@ -1,0 +1,218 @@
+[
+  {
+    "name": "static args with regex metacharacters",
+    "exec": { "program": "nvidia-smi", "args": ["--query-gpu=temperature.gpu", "--format=csv,noheader"] },
+    "argsRegex": "^--query-gpu=temperature\\.gpu --format=csv,noheader$",
+    "accept": [
+      { "params": {}, "args": ["--query-gpu=temperature.gpu", "--format=csv,noheader"] }
+    ],
+    "reject": [{ "params": { "x": "1" }, "error": "takes no params" }],
+    "mustNotMatch": [
+      "--query-gpu=temperature.gpu --format=csv,noheader & whoami",
+      "--query-gpu=temperatureXgpu --format=csv,noheader",
+      "--query-gpu=temperature.gpu"
+    ]
+  },
+  {
+    "name": "static uri with colon",
+    "exec": { "program": "explorer", "args": ["ms-settings:network-wifi"] },
+    "argsRegex": "^ms-settings:network-wifi$",
+    "accept": [{ "params": {}, "args": ["ms-settings:network-wifi"] }],
+    "reject": [],
+    "mustNotMatch": ["ms-settings:network-wifi;calc", "ms-settings:network-wifi extra", ""]
+  },
+  {
+    "name": "static without args",
+    "exec": { "program": "taskmgr", "args": [] },
+    "argsRegex": "^$",
+    "accept": [{ "params": {}, "args": [] }],
+    "reject": [],
+    "mustNotMatch": ["x", " "]
+  },
+  {
+    "name": "string with spaces",
+    "exec": {
+      "program": "notepad",
+      "argsTemplate": ["{name}"],
+      "params": { "name": { "type": "string", "maxLength": 20 } }
+    },
+    "argsRegex": "^[A-Za-z0-9 ._-]{1,20}$",
+    "accept": [
+      { "params": { "name": "Notepad" }, "args": ["Notepad"] },
+      { "params": { "name": "My App 1.2" }, "args": ["My App 1.2"] },
+      { "params": { "name": "aaaaaaaaaaaaaaaaaaaa" }, "args": ["aaaaaaaaaaaaaaaaaaaa"] }
+    ],
+    "reject": [
+      { "params": {}, "error": "param \"name\" is missing" },
+      { "params": { "name": "a", "other": "b" }, "error": "param \"other\" is not declared" },
+      { "params": { "name": "" }, "error": "param \"name\" must match" },
+      { "params": { "name": "x & whoami" }, "error": "must match" },
+      { "params": { "name": "x;calc" }, "error": "must match" },
+      { "params": { "name": "aaaaaaaaaaaaaaaaaaaaa" }, "error": "must match" }
+    ],
+    "mustNotMatch": ["x & whoami", "x;calc", "aaaaaaaaaaaaaaaaaaaaa", ""]
+  },
+  {
+    "name": "integer with min and max",
+    "exec": {
+      "program": "tool",
+      "argsTemplate": ["--count={n}"],
+      "params": { "n": { "type": "integer", "min": 1, "max": 10 } }
+    },
+    "argsRegex": "^--count=-?[0-9]{1,10}$",
+    "accept": [
+      { "params": { "n": "1" }, "args": ["--count=1"] },
+      { "params": { "n": "10" }, "args": ["--count=10"] }
+    ],
+    "reject": [
+      { "params": { "n": "0" }, "error": "must be >= 1" },
+      { "params": { "n": "11" }, "error": "must be <= 10" },
+      { "params": { "n": "-5" }, "error": "must be >= 1" },
+      { "params": { "n": "1.5" }, "error": "must match" },
+      { "params": { "n": "abc" }, "error": "must match" },
+      { "params": { "n": "12345678901" }, "error": "must match" }
+    ],
+    "mustNotMatch": ["--count=1;2", "--count=12345678901", "--count=", "--count=1 & calc"]
+  },
+  {
+    "name": "boolean",
+    "exec": {
+      "program": "tool",
+      "argsTemplate": ["--enabled", "{flag}"],
+      "params": { "flag": { "type": "boolean" } }
+    },
+    "argsRegex": "^--enabled (?:true|false)$",
+    "accept": [
+      { "params": { "flag": "true" }, "args": ["--enabled", "true"] },
+      { "params": { "flag": "false" }, "args": ["--enabled", "false"] }
+    ],
+    "reject": [
+      { "params": { "flag": "yes" }, "error": "param \"flag\" must be \"true\" or \"false\"" },
+      { "params": { "flag": "True" }, "error": "must be" }
+    ],
+    "mustNotMatch": ["--enabled yes", "--enabled truefalse", "--enabled true;calc"]
+  },
+  {
+    "name": "enum with dot and colon",
+    "exec": {
+      "program": "tool",
+      "argsTemplate": ["--profile", "{p}"],
+      "params": { "p": { "type": "enum", "enum": ["v1.2", "ms-settings:wifi"] } }
+    },
+    "argsRegex": "^--profile (?:v1\\.2|ms-settings:wifi)$",
+    "accept": [
+      { "params": { "p": "v1.2" }, "args": ["--profile", "v1.2"] },
+      { "params": { "p": "ms-settings:wifi" }, "args": ["--profile", "ms-settings:wifi"] }
+    ],
+    "reject": [
+      { "params": { "p": "v1x2" }, "error": "param \"p\" must be one of v1.2, ms-settings:wifi" },
+      { "params": { "p": "" }, "error": "must be one of" }
+    ],
+    "mustNotMatch": ["--profile v1x2", "--profile v1.2 & calc", "--profile v1.2ms-settings:wifi"]
+  },
+  {
+    "name": "base64",
+    "exec": {
+      "program": "powershell",
+      "argsTemplate": ["-EncodedCommand", "{cmd}"],
+      "params": { "cmd": { "type": "base64", "maxLength": 16 } }
+    },
+    "argsRegex": "^-EncodedCommand [A-Za-z0-9+/=]{4,16}$",
+    "accept": [
+      { "params": { "cmd": "QUJD" }, "args": ["-EncodedCommand", "QUJD"] },
+      { "params": { "cmd": "QUJDRA==" }, "args": ["-EncodedCommand", "QUJDRA=="] },
+      { "params": { "cmd": "QUJDREVGR0hJSktM" }, "args": ["-EncodedCommand", "QUJDREVGR0hJSktM"] }
+    ],
+    "reject": [
+      { "params": { "cmd": "QUJ" }, "error": "param \"cmd\" must be a multiple of 4 characters" },
+      { "params": { "cmd": "QUJD;" }, "error": "must be base64" },
+      { "params": { "cmd": "" }, "error": "must be base64" },
+      { "params": { "cmd": "====" }, "error": "must be base64" },
+      { "params": { "cmd": "QUJDQUJDQUJDQUJDQUJD" }, "error": "must be at most 16 characters" }
+    ],
+    "mustNotMatch": [
+      "-EncodedCommand QUJ",
+      "-EncodedCommand QUJD;calc",
+      "-EncodedCommand QUJDQUJDQUJDQUJDQUJD"
+    ]
+  },
+  {
+    "name": "multi-placeholder element",
+    "exec": {
+      "program": "tool",
+      "argsTemplate": ["--id={id}", "--mode", "{mode}"],
+      "params": {
+        "id": { "type": "string", "maxLength": 8 },
+        "mode": { "type": "enum", "enum": ["a", "b"] }
+      }
+    },
+    "argsRegex": "^--id=[A-Za-z0-9 ._-]{1,8} --mode (?:a|b)$",
+    "accept": [
+      { "params": { "id": "x1", "mode": "a" }, "args": ["--id=x1", "--mode", "a"] },
+      { "params": { "id": "node.2", "mode": "b" }, "args": ["--id=node.2", "--mode", "b"] }
+    ],
+    "reject": [
+      { "params": { "id": "x1" }, "error": "param \"mode\" is missing" },
+      { "params": { "id": "x1", "mode": "c" }, "error": "param \"mode\" must be one of a, b" },
+      { "params": { "id": "x;1", "mode": "a" }, "error": "param \"id\" must match" }
+    ],
+    "mustNotMatch": [
+      "--id=x --mode c",
+      "--id=x --mode a --extra",
+      "--id=x & whoami --mode a",
+      "--id=xxxxxxxxx --mode a"
+    ]
+  },
+  {
+    "name": "same placeholder twice",
+    "exec": {
+      "program": "tool",
+      "argsTemplate": ["--from={n}", "--to={n}"],
+      "params": { "n": { "type": "integer" } }
+    },
+    "argsRegex": "^--from=-?[0-9]{1,10} --to=-?[0-9]{1,10}$",
+    "accept": [{ "params": { "n": "-3" }, "args": ["--from=-3", "--to=-3"] }],
+    "reject": [{ "params": { "n": "x" }, "error": "must match" }],
+    "mustNotMatch": ["--from=1 --to=x", "--from=1"]
+  },
+  {
+    "name": "powershell static command gets the UTF-8 prefix",
+    "exec": { "program": "powershell", "args": ["-NoProfile", "-Command", "Write-Output 1"] },
+    "argsRegex": "^-NoProfile -Command \\[Console\\]::OutputEncoding=\\[Text\\.Encoding\\]::UTF8;Write-Output 1$",
+    "accept": [
+      {
+        "params": {},
+        "args": ["-NoProfile", "-Command", "Write-Output 1"],
+        "sent": ["-NoProfile", "-Command", "[Console]::OutputEncoding=[Text.Encoding]::UTF8;Write-Output 1"]
+      }
+    ],
+    "reject": [],
+    "mustNotMatch": ["-NoProfile -Command Write-Output 1", "-NoProfile -Command [Console]::OutputEncoding=[Text.Encoding]::UTF8;Write-Output 1; calc"]
+  },
+  {
+    "name": "powershell already prefixed command is not prefixed twice",
+    "exec": { "program": "pwsh.exe", "args": ["-c", "[Console]::OutputEncoding=[Text.Encoding]::UTF8;1"] },
+    "argsRegex": "^-c \\[Console\\]::OutputEncoding=\\[Text\\.Encoding\\]::UTF8;1$",
+    "accept": [{ "params": {}, "args": ["-c", "[Console]::OutputEncoding=[Text.Encoding]::UTF8;1"], "sent": ["-c", "[Console]::OutputEncoding=[Text.Encoding]::UTF8;1"] }],
+    "reject": [],
+    "mustNotMatch": ["-c 1", "-c [Console]::OutputEncoding=[Text.Encoding]::UTF8;[Console]::OutputEncoding=[Text.Encoding]::UTF8;1"]
+  },
+  {
+    "name": "powershell templated command prefixes the literal start of the element",
+    "exec": {
+      "program": "powershell",
+      "argsTemplate": ["-NoProfile", "-Command", "Get-Date -Format {fmt}"],
+      "params": { "fmt": { "type": "enum", "enum": ["o", "u"] } }
+    },
+    "argsRegex": "^-NoProfile -Command \\[Console\\]::OutputEncoding=\\[Text\\.Encoding\\]::UTF8;Get-Date -Format (?:o|u)$",
+    "accept": [
+      {
+        "params": { "fmt": "o" },
+        "args": ["-NoProfile", "-Command", "Get-Date -Format o"],
+        "sent": ["-NoProfile", "-Command", "[Console]::OutputEncoding=[Text.Encoding]::UTF8;Get-Date -Format o"]
+      }
+    ],
+    "reject": [],
+    "mustNotMatch": ["-NoProfile -Command Get-Date -Format o"]
+  }
+]

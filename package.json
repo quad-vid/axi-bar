@@ -1,0 +1,77 @@
+{
+  "name": "axi-bar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Modular Aurora bar for Zebar",
+  "license": "MIT",
+  "author": "izem",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quad-vid/axi-bar.git"
+  },
+  "bugs": {
+    "url": "https://github.com/quad-vid/axi-bar/issues"
+  },
+  "homepage": "https://github.com/quad-vid/axi-bar#readme",
+  "keywords": [
+    "zebar",
+    "glazewm",
+    "status-bar",
+    "windows",
+    "svelte"
+  ],
+  "packageManager": "pnpm@11.20.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "icons": "node scripts/build-icons.mjs",
+    "build": "vite build && pnpm build:modules",
+    "build:modules": "node scripts/build-modules.mjs",
+    "preview": "vite preview",
+    "deploy:win": "pnpm build && node scripts/deploy-win.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit -p . && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "node scripts/e2e.mjs",
+    "size": "node scripts/check-size.mjs",
+    "lint:md": "markdownlint-cli2 && node scripts/check-md-links.mjs",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && pnpm size && pnpm lint:md && pnpm test:e2e",
+    "check:ps": "node scripts/check-ps.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/svelte": "^5.4.2",
+    "@types/node": "^26.6.6",
+    "@types/pngjs": "^6.0.5",
+    "@vitest/coverage-v8": "^5.1.0",
+    "ajv": "^8.20.0",
+    "eslint": "^10.15.0",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.14.0",
+    "jsdom": "^31.0.1",
+    "lefthook": "^2.2.2",
+    "markdownlint-cli2": "^0.24.1",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.10.1",
+    "prettier-plugin-svelte": "^4.1.1",
+    "svelte": "^5.57.3",
+    "svelte-check": "^4.7.8",
+    "svelte-eslint-parser": "^1.10.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.73.0",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0",
+    "zebar": "~3.3.1"
+  }
+}

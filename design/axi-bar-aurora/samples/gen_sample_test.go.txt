@@ -1,0 +1,139 @@
+package main
+
+// Sample generator (not part of upstream): runs the real plugin code against a
+// fake CPA host whose upstream responses mimic the real provider payloads.
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+type sampleHost struct{ entries []hostAuthFileEntry }
+
+func (s *sampleHost) listAuth(context.Context) ([]hostAuthFileEntry, error) { return s.entries, nil }
+func (s *sampleHost) getAuthRuntime(_ context.Context, idx string) (hostAuthFileEntry, error) {
+	for _, e := range s.entries {
+		if e.AuthIndex == idx {
+			return e, nil
+		}
+	}
+	return hostAuthFileEntry{}, nil
+}
+func (s *sampleHost) getAuth(_ context.Context, idx string) (json.RawMessage, error) {
+	doc := map[string]any{"access_token": "tok-" + idx, "project_id": "proj-" + idx}
+	if strings.HasPrefix(idx, "cx") {
+		doc["account_id"] = "acct-" + idx
+		doc["plan_type"] = "plus"
+	}
+	return json.Marshal(doc)
+}
+func (s *sampleHost) log(string, string, map[string]any) {}
+
+var now = time.Date(2026, 11, 18, 14, 30, 0, 0, time.UTC)
+
+func iso(d time.Duration) string { return now.Add(d).Format(time.RFC3339) }
+
+func (s *sampleHost) doHTTP(_ context.Context, req hostHTTPRequest) (hostHTTPResponse, error) {
+	tok := strings.TrimPrefix(req.Headers["Authorization"][0], "Bearer tok-")
+	ok := func(v any) (hostHTTPResponse, error) {
+		b, _ := json.Marshal(v)
+		return hostHTTPResponse{StatusCode: 200, Body: b}, nil
+	}
+	switch {
+	case tok == "ag5": // expired OAuth token
+		return hostHTTPResponse{StatusCode: 401}, nil
+	case strings.Contains(req.URL, "chatgpt.com"):
+		return ok(map[string]any{"plan_type": "plus", "rate_limit": map[string]any{
+			"primary_window":   map[string]any{"used_percent": 82, "limit_window_seconds": 18000, "reset_at": now.Add(97 * time.Minute).Unix()},
+			"secondary_window": map[string]any{"used_percent": 41, "limit_window_seconds": 604800, "reset_at": now.Add(4*24*time.Hour + 3*time.Hour).Unix()},
+		}})
+	case strings.Contains(req.URL, "anthropic.com"):
+		u5, u7 := 38.0, 61.0
+		if tok == "cl2" {
+			u5, u7 = 100, 88
+		}
+		return ok(map[string]any{
+			"five_hour":      map[string]any{"utilization": u5, "resets_at": iso(2*time.Hour + 12*time.Minute)},
+			"seven_day":      map[string]any{"utilization": u7, "resets_at": iso(3*24*time.Hour + 5*time.Hour)},
+			"seven_day_opus": map[string]any{"utilization": 12, "resets_at": iso(3*24*time.Hour + 5*time.Hour)},
+		})
+	case strings.Contains(req.URL, "fetchAvailableModels"):
+		frac := map[string]float64{"ag1": 1, "ag2": 0.8, "ag3": 0.2, "ag4": 0}[tok]
+		m := func(f float64, d time.Duration) map[string]any {
+			return map[string]any{"displayName": "x", "quotaInfo": map[string]any{"remainingFraction": f, "resetTime": iso(d)}}
+		}
+		return ok(map[string]any{"models": map[string]any{
+			"gemini-3-pro-high":        m(frac, 4*time.Hour+40*time.Minute),
+			"gemini-3-flash":           m(1, 4*time.Hour+40*time.Minute),
+			"claude-sonnet-4-6":        m(frac*0.5, 2*time.Hour+5*time.Minute),
+			"claude-opus-4-6-thinking": m(frac*0.5, 2*time.Hour+5*time.Minute),
+			"gpt-oss-120b-medium":      m(frac*0.5, 2*time.Hour+5*time.Minute),
+			"chat_20706":               map[string]any{"displayName": "internal"}, // no quotaInfo -> skipped
+		}})
+	}
+	return hostHTTPResponse{StatusCode: 404}, nil
+}
+
+func TestZZWriteSamples(t *testing.T) {
+	entries := []hostAuthFileEntry{
+		{AuthIndex: "ag1", Name: "antigravity-ana@example.com.json", Provider: "antigravity", Email: "ana@example.com", Status: "active"},
+		{AuthIndex: "ag2", Name: "antigravity-beto@example.com.json", Provider: "antigravity", Email: "beto@example.com", Status: "active"},
+		{AuthIndex: "ag3", Name: "antigravity-caro@example.com.json", Provider: "antigravity", Email: "caro@example.com", Status: "active"},
+		{AuthIndex: "ag4", Name: "antigravity-dani@example.com.json", Provider: "antigravity", Email: "dani@example.com", Status: "active", NextRetryAfter: now.Add(40 * time.Minute)},
+		{AuthIndex: "ag5", Name: "antigravity-eli@example.com.json", Provider: "antigravity", Email: "eli@example.com", Status: "error", StatusMessage: "token expired"},
+		{AuthIndex: "cl1", Name: "claude-laptop@mail.com.json", Provider: "claude", Email: "laptop@mail.com", Status: "active"},
+		{AuthIndex: "cl2", Name: "claude-miguel@mail.com.json", Provider: "claude", Email: "miguel@mail.com", Status: "active"},
+		{AuthIndex: "cx1", Name: "codex-miguel@mail.com.json", Provider: "codex", Email: "miguel@mail.com", Status: "active"},
+	}
+	cfg := defaultConfig()
+	cfg.DatabasePath = filepath.Join(t.TempDir(), "h.db")
+	r := newRuntime(&sampleHost{entries: entries})
+	defer r.shutdown()
+	r.applyConfig(cfg)
+
+	// feed usage events through the real usage.handle path
+	usage := func(idx, prov string, code int, ago time.Duration, retry string) {
+		rec := map[string]any{"Provider": prov, "AuthIndex": idx, "RequestedAt": time.Now().Add(-ago), "Latency": int64(time.Second), "Failed": code != 0}
+		if code != 0 {
+			rec["Failure"] = map[string]any{"StatusCode": code}
+			if retry != "" {
+				rec["ResponseHeaders"] = map[string][]string{"Retry-After": {retry}}
+			}
+		}
+		raw, _ := json.Marshal(rec)
+		r.handleUsage(raw)
+	}
+	usage("cl1", "claude", 0, 3*time.Minute, "")
+	usage("cl2", "claude", 429, 2*time.Minute, "2400")
+	usage("ag3", "antigravity", 503, 5*time.Minute, "")
+	usage("ag3", "antigravity", 503, 4*time.Minute, "")
+	usage("ag3", "antigravity", 503, 3*time.Minute, "")
+	usage("ag5", "antigravity", 401, 6*time.Minute, "")
+	time.Sleep(500 * time.Millisecond)
+
+	out := os.Getenv("SAMPLE_OUT")
+	for _, c := range []struct {
+		file, route string
+		q           map[string][]string
+	}{
+		{"quotas.json", quotaRoute, map[string][]string{"refresh": {"true"}}},
+		{"health.json", healthRoute, map[string][]string{"refresh": {"true"}}},
+		{"incidents.json", incidentsRoute, nil},
+		{"status.json", statusRoute, nil},
+	} {
+		resp := r.handleManagement(managementRequest{Method: http.MethodGet, Path: c.route, Query: c.q})
+		var pretty any
+		_ = json.Unmarshal(resp.Body, &pretty)
+		b, _ := json.MarshalIndent(pretty, "", "  ")
+		if err := os.WriteFile(filepath.Join(out, c.file), b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("%s -> %d", c.route, resp.StatusCode)
+	}
+}

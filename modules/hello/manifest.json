@@ -1,0 +1,22 @@
+{
+  "id": "hello",
+  "name": "Hello",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "kind": "script",
+  "slot": "right",
+  "priority": 100,
+  "collapse": "auto",
+  "command": {
+    "program": "cmd",
+    "args": ["/d", "/c", "echo", "Hello"],
+    "interval": 60000,
+    "output": "text",
+    "map": {
+      "text": "{data.text}"
+    }
+  },
+  "permissions": {
+    "shell": ["cmd"]
+  }
+}

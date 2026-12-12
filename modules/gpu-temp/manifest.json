@@ -1,0 +1,25 @@
+{
+  "id": "gpu-temp",
+  "name": "GPU Temperature",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "kind": "script",
+  "slot": "right",
+  "priority": 20,
+  "collapse": "auto",
+  "icon": "thermometer",
+  "command": {
+    "program": "nvidia-smi",
+    "args": ["--query-gpu=temperature.gpu", "--format=csv,noheader"],
+    "interval": 10000,
+    "output": "text",
+    "map": {
+      "text": "{data.text}°",
+      "icon": "thermometer",
+      "tooltip": "GPU {data.text} °C"
+    }
+  },
+  "permissions": {
+    "shell": ["nvidia-smi"]
+  }
+}

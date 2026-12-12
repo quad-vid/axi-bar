@@ -1,0 +1,123 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://axi-bar.local/schemas/settings.schema.json",
+  "title": "axi-bar module settings schema (supported JSON Schema subset, PRD §7.3)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "properties"],
+  "properties": {
+    "type": { "const": "object" },
+    "properties": {
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/definitions/boolean" },
+          { "$ref": "#/definitions/string" },
+          { "$ref": "#/definitions/number" },
+          { "$ref": "#/definitions/integer" },
+          { "$ref": "#/definitions/array" },
+          { "$ref": "#/definitions/group" }
+        ]
+      }
+    },
+    "required": { "type": "array", "items": { "type": "string" } }
+  },
+  "definitions": {
+    "boolean": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "default"],
+      "properties": {
+        "type": { "const": "boolean" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "default": { "type": "boolean" }
+      }
+    },
+    "string": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "default"],
+      "properties": {
+        "type": { "const": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "default": { "type": "string" },
+        "enum": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "minLength": { "type": "integer", "minimum": 0 },
+        "maxLength": { "type": "integer", "minimum": 0 },
+        "pattern": { "type": "string" },
+        "x-axi-secret": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$" }
+      }
+    },
+    "number": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "default"],
+      "properties": {
+        "type": { "const": "number" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "default": { "type": "number" },
+        "minimum": { "type": "number" },
+        "maximum": { "type": "number" }
+      }
+    },
+    "integer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "default"],
+      "properties": {
+        "type": { "const": "integer" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "default": { "type": "integer" },
+        "minimum": { "type": "number" },
+        "maximum": { "type": "number" }
+      }
+    },
+    "array": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items", "default"],
+      "properties": {
+        "type": { "const": "array" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "default": { "type": "array", "items": { "type": "string" } },
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "string" },
+            "title": { "type": "string" },
+            "description": { "type": "string" }
+          }
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "properties"],
+      "properties": {
+        "type": { "const": "object" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              { "$ref": "#/definitions/boolean" },
+              { "$ref": "#/definitions/string" },
+              { "$ref": "#/definitions/number" },
+              { "$ref": "#/definitions/integer" },
+              { "$ref": "#/definitions/array" }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

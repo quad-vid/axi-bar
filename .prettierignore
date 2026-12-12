@@ -1,0 +1,13 @@
+design/
+dist/
+/dist-modules/
+/.dist-modules-*/
+coverage/
+test-results/
+playwright-report/
+node_modules/
+pnpm-lock.yaml
+tests/fixtures/**
+.atl/
+spikes/
+odd/

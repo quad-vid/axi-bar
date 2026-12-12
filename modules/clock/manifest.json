@@ -1,0 +1,10 @@
+{
+  "id": "clock",
+  "name": "Clock",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "kind": "ui",
+  "slot": "center",
+  "entry": "index.js",
+  "permissions": { "providers": ["date"] }
+}

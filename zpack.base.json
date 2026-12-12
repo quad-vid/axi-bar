@@ -1,0 +1,255 @@
+{
+  "$schema": "https://github.com/glzr-io/zebar/raw/v3.1.1/resources/zpack-schema.json",
+  "name": "axi-bar",
+  "version": "0.1.0",
+  "description": "Modular Aurora bar for GlazeWM: a core with slots and installable modules.",
+  "tags": ["topbar", "glazewm"],
+  "previewImages": [],
+  "repositoryUrl": "",
+  "widgets": [
+    {
+      "name": "bar",
+      "htmlPath": "./dist/bar.html",
+      "zOrder": "normal",
+      "shownInTaskbar": false,
+      "focused": false,
+      "resizable": false,
+      "transparent": true,
+      "includeFiles": ["dist/**", "modules/**", "user/**"],
+      "caching": {
+        "defaultDuration": 0,
+        "rules": []
+      },
+      "privileges": {
+        "shellCommands": [
+          {
+            "program": "powershell",
+            "argsRegex": "^-NoProfile -NonInteractive -Command \\$d='[A-Za-z]:\\\\[^';\"]{1,200}';\\$f='[A-Za-z0-9._-]{1,40}';\\$m='[WA]';\\$e=[01];\\$k=[01];\\$b='[A-Za-z0-9+/=]{1,8000}';\\$null=New-Item -ItemType Directory -Force -Path \\$d;\\$t=Join-Path \\$d \\(\\$f\\+'\\.tmp'\\);\\$x=\\[Convert\\]::FromBase64String\\(\\$b\\);if\\(\\$m -eq 'W'\\)\\{\\[IO\\.File\\]::WriteAllBytes\\(\\$t,\\$x\\)\\}else\\{\\$s=\\[IO\\.File\\]::Open\\(\\$t,'Append'\\);\\$s\\.Write\\(\\$x,0,\\$x\\.Length\\);\\$s\\.Close\\(\\)\\};if\\(\\$e -eq 1\\)\\{\\$p=Join-Path \\$d \\$f;if\\(\\$k -eq 1 -and \\(Test-Path \\$p\\)\\)\\{Copy-Item -Force \\$p \\(\\$p\\+'\\.bak'\\)\\};Move-Item -Force \\$t \\$p\\}$"
+          }
+        ]
+      },
+      "presets": [
+        {
+          "name": "default",
+          "anchor": "top_left",
+          "offsetX": "0px",
+          "offsetY": "0px",
+          "width": "100%",
+          "height": "40px",
+          "monitorSelection": {
+            "type": "all"
+          },
+          "dockToEdge": {
+            "enabled": true,
+            "edge": "top",
+            "windowMargin": "0px"
+          }
+        }
+      ]
+    },
+    {
+      "name": "panel",
+      "htmlPath": "./dist/panel.html",
+      "zOrder": "top_most",
+      "shownInTaskbar": false,
+      "focused": true,
+      "resizable": false,
+      "transparent": true,
+      "includeFiles": ["dist/**", "modules/**"],
+      "caching": {
+        "defaultDuration": 0,
+        "rules": [
+          {
+            "urlRegex": "/dist/assets/[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\\.(?:js|css|woff2)$",
+            "duration": 604800
+          }
+        ]
+      },
+      "privileges": {
+        "shellCommands": []
+      },
+      "presets": [
+        {
+          "name": "default",
+          "anchor": "top_left",
+          "offsetX": "0px",
+          "offsetY": "48px",
+          "width": "360px",
+          "height": "560px",
+          "monitorSelection": {
+            "type": "primary"
+          },
+          "dockToEdge": {
+            "enabled": false,
+            "edge": null,
+            "windowMargin": "0px"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "htmlPath": "./dist/sidebar.html",
+      "zOrder": "top_most",
+      "shownInTaskbar": false,
+      "focused": false,
+      "resizable": false,
+      "transparent": true,
+      "includeFiles": ["dist/**", "modules/**", "user/**"],
+      "caching": {
+        "defaultDuration": 0,
+        "rules": [
+          {
+            "urlRegex": "/dist/assets/[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\\.(?:js|css|woff2)$",
+            "duration": 604800
+          }
+        ]
+      },
+      "privileges": {
+        "shellCommands": [
+          {
+            "program": "powershell",
+            "argsRegex": "^-NoProfile -NonInteractive -Command \\$d='[A-Za-z]:\\\\[^';\"]{1,200}';\\$f='[A-Za-z0-9._-]{1,40}';\\$m='[WA]';\\$e=[01];\\$k=[01];\\$b='[A-Za-z0-9+/=]{1,8000}';\\$null=New-Item -ItemType Directory -Force -Path \\$d;\\$t=Join-Path \\$d \\(\\$f\\+'\\.tmp'\\);\\$x=\\[Convert\\]::FromBase64String\\(\\$b\\);if\\(\\$m -eq 'W'\\)\\{\\[IO\\.File\\]::WriteAllBytes\\(\\$t,\\$x\\)\\}else\\{\\$s=\\[IO\\.File\\]::Open\\(\\$t,'Append'\\);\\$s\\.Write\\(\\$x,0,\\$x\\.Length\\);\\$s\\.Close\\(\\)\\};if\\(\\$e -eq 1\\)\\{\\$p=Join-Path \\$d \\$f;if\\(\\$k -eq 1 -and \\(Test-Path \\$p\\)\\)\\{Copy-Item -Force \\$p \\(\\$p\\+'\\.bak'\\)\\};Move-Item -Force \\$t \\$p\\}$"
+          },
+          {
+            "program": "powershell",
+            "argsRegex": "^-NoProfile -NonInteractive -Command \\$w='Zebar - [A-Za-z0-9._-]{1,64} / sidebar';Add-Type -Namespace AxiAb -Name N -MemberDefinition '\\[StructLayout\\(LayoutKind\\.Sequential\\)\\] public struct R \\{ public int L, T, Rr, B; \\} \\[StructLayout\\(LayoutKind\\.Sequential\\)\\] public struct A \\{ public int cb; public IntPtr h; public uint msg; public uint edge; public R rc; public IntPtr lp; \\} \\[DllImport\\(\"user32\\.dll\"\\)\\] public static extern IntPtr SetThreadDpiAwarenessContext\\(IntPtr c\\); \\[DllImport\\(\"user32\\.dll\", CharSet=CharSet\\.Unicode\\)\\] public static extern IntPtr FindWindow\\(string c, string t\\); \\[DllImport\\(\"user32\\.dll\"\\)\\] public static extern bool GetWindowRect\\(IntPtr h, out R r\\); \\[DllImport\\(\"shell32\\.dll\"\\)\\] public static extern IntPtr SHAppBarMessage\\(uint m, ref A d\\);';\\$null=\\[AxiAb\\.N\\]::SetThreadDpiAwarenessContext\\(\\[IntPtr\\]\\(-4\\)\\);\\$h=\\[AxiAb\\.N\\]::FindWindow\\('Tauri Window',\\$w\\);if\\(\\$h -eq \\[IntPtr\\]::Zero\\)\\{\\[Console\\]::Error\\.WriteLine\\('window not found'\\);exit 3\\};\\$r=New-Object AxiAb\\.N\\+R;if\\(-not \\[AxiAb\\.N\\]::GetWindowRect\\(\\$h,\\[ref\\]\\$r\\)\\)\\{exit 4\\};\\$a=New-Object AxiAb\\.N\\+A;\\$a\\.cb=\\[Runtime\\.InteropServices\\.Marshal\\]::SizeOf\\(\\$a\\);\\$a\\.h=\\$h;\\$a\\.edge=2;\\$a\\.rc=\\$r;\\$null=\\[AxiAb\\.N\\]::SHAppBarMessage\\(2,\\[ref\\]\\$a\\);\\$a\\.rc\\.L=\\$a\\.rc\\.Rr-\\(\\$r\\.Rr-\\$r\\.L\\);if\\(\\[AxiAb\\.N\\]::SHAppBarMessage\\(3,\\[ref\\]\\$a\\) -eq \\[IntPtr\\]::Zero\\)\\{exit 5\\};'\\{0\\},\\{1\\},\\{2\\},\\{3\\}' -f \\$a\\.rc\\.L,\\$a\\.rc\\.T,\\$a\\.rc\\.Rr,\\$a\\.rc\\.B$"
+          }
+        ]
+      },
+      "presets": [
+        {
+          "name": "default",
+          "anchor": "top_right",
+          "offsetX": "0px",
+          "offsetY": "40px",
+          "width": "400px",
+          "height": "calc(100% - 40px)",
+          "monitorSelection": {
+            "type": "primary"
+          },
+          "dockToEdge": {
+            "enabled": true,
+            "edge": "right",
+            "windowMargin": "0px"
+          }
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "htmlPath": "./dist/settings.html",
+      "zOrder": "top_most",
+      "shownInTaskbar": false,
+      "focused": true,
+      "resizable": false,
+      "transparent": true,
+      "includeFiles": ["dist/**", "modules/**", "user/**"],
+      "caching": {
+        "defaultDuration": 0,
+        "rules": []
+      },
+      "privileges": {
+        "shellCommands": [
+          {
+            "program": "powershell",
+            "argsRegex": "^-NoProfile -NonInteractive -Command \\$d='[A-Za-z]:\\\\[^';\"]{1,200}';\\$f='[A-Za-z0-9._-]{1,40}';\\$m='[WA]';\\$e=[01];\\$k=[01];\\$b='[A-Za-z0-9+/=]{1,8000}';\\$null=New-Item -ItemType Directory -Force -Path \\$d;\\$t=Join-Path \\$d \\(\\$f\\+'\\.tmp'\\);\\$x=\\[Convert\\]::FromBase64String\\(\\$b\\);if\\(\\$m -eq 'W'\\)\\{\\[IO\\.File\\]::WriteAllBytes\\(\\$t,\\$x\\)\\}else\\{\\$s=\\[IO\\.File\\]::Open\\(\\$t,'Append'\\);\\$s\\.Write\\(\\$x,0,\\$x\\.Length\\);\\$s\\.Close\\(\\)\\};if\\(\\$e -eq 1\\)\\{\\$p=Join-Path \\$d \\$f;if\\(\\$k -eq 1 -and \\(Test-Path \\$p\\)\\)\\{Copy-Item -Force \\$p \\(\\$p\\+'\\.bak'\\)\\};Move-Item -Force \\$t \\$p\\}$"
+          }
+        ]
+      },
+      "presets": [
+        {
+          "name": "default",
+          "anchor": "top_left",
+          "offsetX": "410px",
+          "offsetY": "160px",
+          "width": "1100px",
+          "height": "720px",
+          "monitorSelection": {
+            "type": "primary"
+          },
+          "dockToEdge": {
+            "enabled": false,
+            "edge": null,
+            "windowMargin": "0px"
+          }
+        }
+      ]
+    },
+    {
+      "name": "toggle",
+      "htmlPath": "./dist/toggle.html",
+      "zOrder": "top_most",
+      "shownInTaskbar": false,
+      "focused": false,
+      "resizable": false,
+      "transparent": true,
+      "includeFiles": ["dist/**"],
+      "caching": {
+        "defaultDuration": 0,
+        "rules": []
+      },
+      "privileges": {
+        "shellCommands": []
+      },
+      "presets": [
+        {
+          "name": "default",
+          "anchor": "top_left",
+          "offsetX": "0px",
+          "offsetY": "0px",
+          "width": "1px",
+          "height": "1px",
+          "monitorSelection": {
+            "type": "primary"
+          },
+          "dockToEdge": {
+            "enabled": false,
+            "edge": null,
+            "windowMargin": "0px"
+          }
+        }
+      ]
+    },
+    {
+      "name": "stage",
+      "htmlPath": "./dist/stage.html",
+      "zOrder": "bottom_most",
+      "shownInTaskbar": false,
+      "focused": false,
+      "resizable": false,
+      "transparent": false,
+      "includeFiles": ["dist/**", "modules/**", "user/**"],
+      "caching": {
+        "defaultDuration": 0,
+        "rules": [
+          {
+            "urlRegex": "/dist/assets/[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\\.(?:js|css|woff2)$",
+            "duration": 604800
+          }
+        ]
+      },
+      "privileges": {
+        "shellCommands": []
+      },
+      "presets": [
+        {
+          "name": "default",
+          "anchor": "top_left",
+          "offsetX": "0px",
+          "offsetY": "0px",
+          "width": "100%",
+          "height": "100%",
+          "monitorSelection": {
+            "type": "primary"
+          },
+          "dockToEdge": {
+            "enabled": false,
+            "edge": null,
+            "windowMargin": "0px"
+          }
+        }
+      ]
+    }
+  ]
+}
